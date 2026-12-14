@@ -23,7 +23,7 @@ const FILLERS = new Set(
 );
 
 const REQUEST_FRAMING =
-  /^(?:i(?:'m| am)?\s+(?:gonna|going to|want(?:ing)? to|need(?:ing)? to)|i\s+(?:want|need|would like|wanna|need you to)|we\s+(?:want|need|should)|can you|could you|would you|will you|gimme|give me|lets|let us|let'?s|make it so|i(?:'d| would) like(?: to)?|listen|look)\b[\s,]*/i;
+  /^(?:i(?:'m| am)?\s+(?:gonna|going to|want(?:ing)? to|need(?:ing)? to)|i\s+(?:want|need|would like|wanna|need you to)|we\s+(?:want|need|should)|can you|could you|would you|will you|gimme|give me|lets|let us|let'?s|make it so|i(?:'d| would) like(?: to)?)\b[\s,]*/i;
 
 const NON_ACTIONABLE =
   /^(?:what|why|how|who|where|which|when|is it|are you|do you|does it|did you|can it|should it)\b/i;
@@ -31,7 +31,17 @@ const NON_ACTIONABLE =
 const HYPE_ONLY =
   /^(?:let'?s go+|lets go+|lfg|gg|ez|w+|trust|insane|crazy|go+|cook|cooking|sheesh|fire|peak|goated|based|no way|crazy work)\b[\s!.,]*$/i;
 
+const ATTENTION_PREFIX =
+  /^(?:look at (?:this|that|the screen|my screen|it)|watch (?:this|that|me)|check (?:this|that) out|hold up|yo chat|yo|chat)[\s,]+/i;
+
+const ATTENTION_ONLY =
+  /^(?:look at (?:this|that|the screen|my screen|it)|watch (?:this|that|me)|check (?:this|that) out|hold up|yo)\s*[.!?]*$/i;
+const PREPOSITIONAL_TAIL = /^(?:on|in|at|to|for|with|about|of|from|into|onto|around)\b/i;
+
 const BEHAVIOUR_MARKER = /\b(?:should|must|needs? to|has to|ought to|so that|in order to)\b/i;
+const BARE_REFERENCE_FIX =
+  /^(?:fix|change|remove|delete|update|revert|undo|redo|repair|adjust)\s+(?:that|this|it)\b/i;
+
 const CONDITIONAL_START = /^(?:if|when|whenever|while|once|after|before|until|unless)\b/i;
 
 export interface Clause {
@@ -146,9 +156,23 @@ const LEADING_CONNECTOR = /^(?:and|but|or|so|then|also|plus|with)\b[\s,]*/i;
 function cleanStatement(clauseText: string, spans: { start: number; end: number }[], offset: number): string {
   let text = tidy(removeSpans(clauseText, spans, offset));
   text = stripFillers(text);
+  text = text.replace(ATTENTION_PREFIX, "");
   text = text.replace(LEADING_CONNECTOR, "");
   text = text.replace(TRAILING_CONNECTOR, "");
-  return tidy(text);
+  return tidy(cleanupDebris(text));
+}
+
+/** Removes the commas, pronouns and doubled conjunctions that span removal leaves behind. */
+function cleanupDebris(text: string): string {
+  return text
+    .replace(/,\s*(?:it|that|this|them|those|these)\s*(?=[,;]|$)/gi, "")
+    .replace(/[,;]\s*[,;]+/g, ", ")
+    .replace(/\b(and|but|or|then|also)\b\s*,\s*(?:and|but|or|then|also)\b/gi, "$1")
+    .replace(/\s*,\s*(?:and|but|or|then|also)\s*$/i, "")
+    .replace(/\s+(?:and|but|or|then|also)\s*$/i, "")
+    .replace(/[\s,;]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function capitalize(text: string): string {
@@ -172,12 +196,18 @@ export const GENERIC_WORDS = new Set(
     .filter(Boolean),
 );
 
+const DEGREE_ADVERBS = new Set(
+  `pretty real very super really so too quite kind of kinda sort of hard harder honestly literally
+   actually totally absolutely just maybe probably basically low key fr`.split(/\s+/).filter(Boolean),
+);
+
 const STOPWORDS = new Set(
   `a an the this that these those it its is are was were be been being am of to in on at for with
    and or but not no so if then than as by from into over under about like just very really pretty
    i you we they he she me my our your their them us do does did done have has had will would can
    should must may might shall some any all more most much many little few thing things stuff
-   good bad nice cool new old big small better best worse worst now here there when what why how`
+   good bad nice cool new old big small better best worse worst now here there when what why how
+   out up down off back around through again else one ones those these`
     .split(/\s+/)
     .filter(Boolean),
 );
@@ -186,7 +216,11 @@ function hasConcreteToken(text: string): boolean {
   const tokens = text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
   return tokens.some(
     (token) =>
-      token.length > 2 && !STOPWORDS.has(token) && !FILLERS.has(token) && !GENERIC_WORDS.has(token),
+      token.length > 2 &&
+      !STOPWORDS.has(token) &&
+      !FILLERS.has(token) &&
+      !GENERIC_WORDS.has(token) &&
+      !DEGREE_ADVERBS.has(token),
   );
 }
 
@@ -247,7 +281,12 @@ export interface ExtractionResult {
 
 export function extractRequirements(original: string, matches: IdiomMatch[]): ExtractionResult {
   const visible = maskIdioms(original, matches);
-  const spans = matches.map((match) => ({ start: match.start, end: match.end }));
+  const spans = matches.map((match) => {
+    let end = match.end;
+    const tail = original.slice(end).match(/^\s+(?:it|that|this|them|everything|all of it|one)\b/i);
+    if (tail) end += tail[0].length;
+    return { start: match.start, end };
+  });
   const clauses = splitClauses(visible, original);
   const requirements: ExtractedRequirement[] = [];
   const seen = new Set<string>();
@@ -257,13 +296,18 @@ export function extractRequirements(original: string, matches: IdiomMatch[]): Ex
   for (const clause of clauses) {
     const statementText = cleanStatement(clause.text, spans, clause.start);
     if (!statementText) continue;
-    const visibleText = tidy(visible.slice(clause.start, clause.end).replace(/[.!?;,]+/g, " "));
+    const visibleText = tidy(
+      visible.slice(clause.start, clause.end).replace(/[.!?;,]+/g, " ").replace(ATTENTION_PREFIX, ""),
+    );
     if (!visibleText) continue;
     if (visibleText.length < 3) continue;
     if (HYPE_ONLY.test(visibleText)) continue;
+    if (ATTENTION_ONLY.test(visibleText)) continue;
+    if (PREPOSITIONAL_TAIL.test(visibleText) && !startsRequest(visibleText)) continue;
     if (/^(?:you know|i mean|anyway|idk|i dunno|i don'?t know|not sure|no idea|whatever)\b/i.test(visibleText)) continue;
     if (NON_ACTIONABLE.test(visibleText) && !BEHAVIOUR_MARKER.test(visibleText)) continue;
-    if (!hasConcreteToken(visibleText)) continue;
+    const bareReferenceFix = BARE_REFERENCE_FIX.test(statementText) && requirements.length > 0;
+    if (!hasConcreteToken(visibleText) && !bareReferenceFix) continue;
 
     let statement = statementText;
     let verb = startsRequest(visibleText);
@@ -285,6 +329,23 @@ export function extractRequirements(original: string, matches: IdiomMatch[]): Ex
         requirements.push({ statement: ensureSentence(normalized), check: buildCheck(normalized) });
       }
       continue;
+    }
+
+    if (bareReferenceFix) {
+      const previous = requirements.pop();
+      if (previous) {
+        const referent = previous.statement.replace(/[.]+$/, "");
+        const instruction = capitalize(cleanupDebris(tidy(statement)).replace(/[.]+$/, ""));
+        const merged = `${instruction}: ${referent[0].toLowerCase()}${referent.slice(1)}`;
+        const key = merged.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          requirements.push({ statement: ensureSentence(merged), check: buildCheck(merged) });
+        }
+        actionable++;
+        withVerb++;
+        continue;
+      }
     }
 
     withVerb++;
@@ -311,6 +372,16 @@ export function ensureSentence(text: string): string {
 }
 
 /** True when a phrase names something specific rather than "make it nicer". */
+/** True when a phrase reads as a thing ("shop", "shop system") and not as an impulse ("go pretty hard"). */
+export function isLikelyNounPhrase(text: string): boolean {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 4) return false;
+  if (IMPERATIVE_VERBS.has(firstWord(text))) return false;
+  if (DEGREE_ADVERBS.has(words[0])) return false;
+  if (words.some((word) => DEGREE_ADVERBS.has(word))) return false;
+  return words.some((word) => !STOPWORDS.has(word) && !GENERIC_WORDS.has(word));
+}
+
 export function isConcretePhrase(text: string): boolean {
   const tokens = text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
   return tokens.some((token) => token.length > 2 && !GENERIC_WORDS.has(token));

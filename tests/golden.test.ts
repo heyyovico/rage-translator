@@ -117,7 +117,7 @@ describe("golden cases: one per seed idiom", () => {
   it("one prompt -> single shot, no follow-up questions", () => {
     const result = ready(translateRagePrompt({ prompt: "build the whole shop in one prompt" }));
     expect(entryIds(result)).toContain("one-prompt");
-    expect(result.brief_json.constraints).toContain("No follow-up questions: deliver in a single turn.");
+    expect(result.brief_json.constraints.join(" ")).toContain("No follow-up questions after the brief is settled");
     expect(result.assumptions.join(" ")).toContain("Single shot");
   });
 

@@ -84,7 +84,7 @@ npx -y --package rage-translator-mcp rage-translator-mcp-http   # or: node dist/
 
 Connecting an MCP server does **not** intercept the user's messages. Nothing runs automatically: the host model decides whether to call a tool, based on the tool descriptions and on whatever instruction you give it. Add a line like this to your system prompt, project rules (`CLAUDE.md`, `.cursor/rules`, `AGENTS.md`), or Capy project instructions:
 
-> When the user's message instructs me to change code or a game (not a question, not chatter), call `rage-translator__translate_rage_prompt` first with their words exactly as written — slang, hype and all. If it returns `needs_clarification`, ask the user its single question and nothing else, then call it again with their reply as `answer` and the earlier result as `prior`. When it returns `ready`, follow `brief_markdown` and keep the original prompt in mind only as context.
+> When the user's message instructs me to change code or a game (not a question, not chatter), call `rage-translator__translate_rage_prompt` first with their words exactly as written — slang, hype and all. If it returns `needs_clarification`, ask the user its single question and nothing else, then call it again with their reply as `answer` and the earlier result as `prior`. If it asks again, ask the user again: never invent work and never act on a brief I did not receive. When it returns `ready`, follow `brief_markdown` and keep the original prompt in mind only as context.
 
 (The tool is prefixed with the server key your client assigns, `rage-translator__` in Capy; with stdio it is usually the bare tool name.)
 
@@ -148,8 +148,8 @@ Exactly one of two shapes comes back.
 Rules the translator holds to:
 
 - **One question, never a quiz.** `needs_clarification` carries exactly one question with 2–4 concrete interpretations and a `default_if_forced` for a host that cannot ask.
-- **Nothing invented.** A requirement only appears if the prompt supports it. Everything ungrounded goes to `unknowns` or becomes the question.
-- **Ambiguity wins.** A vague answer ("make it nicer", "whatever you think") does not unlock a brief; the next step is another single question. `default_if_forced` is a fallback for hosts that cannot ask, not a way to skip asking.
+- **Nothing invented.** A requirement only appears if the prompt supports it. Everything ungrounded goes to `unknowns` or becomes the question. A reply to the question is only a task when it names one: non-answers ("you pick", "whatever's easiest", "just make it good") keep the question open, and an explicit stop ("nothing right now") returns a no-change brief instead of a constructed task.
+- **Ambiguity wins.** A vague answer ("make it nicer", "whatever you think", "nope, you pick") does not unlock a brief; the next step is another single question. `default_if_forced` is a fallback for hosts that cannot ask, not a way to skip asking, and no idiom ("one prompt") overrides it. An explicit stop ("nothing right now") returns a no-change brief instead of a constructed task.
 - **Idioms become constraints, not tasks.** "Make no mistakes" alone adds a verification contract and asks what task to apply it to; with a task ("add a health bar and make no mistakes") it keeps the task and adds the checks.
 
 ### `lookup_idiom`
@@ -193,13 +193,18 @@ Synthetic prompts used in the test suite:
 | `add the shop UI, don't spend much time on the menu, spend time on the gameplay` | ready — priority weights, both items stay in scope |
 | `build the whole shop in one prompt` | ready — single shot, no follow-up questions |
 | `this is bad` / `bro the code is in shambles` | asks what specifically is wrong |
-| `I'm a dev now` | asks what to change; the hype is recorded as a no-op |
+| `it's overcooked, put it back` | asks which thing, and what to go back to |
+| `No, scratch that, never mind` | ready — stop: the instruction was withdrawn |
+| `I'm a dev now` / `you're worthless` | asks what to change; recorded as a no-op |
+| `Make no mistakes.` + `nope, you pick` | asks again — a non-answer is never a work order |
+| `Make no mistakes.` + `Nothing right now: stop` | ready — make no changes (explicit stop) |
+| `... the sword doesn't swing, fix that ..., swarm the animations` | ready — referent kept, swarm detected |
 
 ---
 
 ## The lexicon
 
-Entries live in `src/lexicon/entries/<category>.json`, one JSON array per category. `npm run build` regenerates `src/lexicon/generated.ts`, which inlines every entry so the same lexicon loads in Node and in Cloudflare Workers (no filesystem). Adding a phrase means adding JSON — no code change.
+Fifteen entries across ten categories live in `src/lexicon/entries/<category>.json`, one JSON array per category. `npm run build` regenerates `src/lexicon/generated.ts`, which inlines every entry so the same lexicon loads in Node and in Cloudflare Workers (no filesystem). Adding a phrase means adding JSON — no code change.
 
 ```jsonc
 {

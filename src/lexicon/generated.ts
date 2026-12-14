@@ -60,6 +60,38 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
     }
   },
   {
+    "id": "retraction",
+    "category": "control",
+    "patterns": [
+      "\\bnever ?mind\\b",
+      "\\bnvm\\b",
+      "\\bscratch (?:that|it)\\b",
+      "\\bforget (?:it|that)\\b",
+      "\\bcancel (?:that|it)\\b",
+      "\\bdisregard (?:that|my last (?:message|prompt))\\b"
+    ],
+    "literal_problem": "'Never mind' withdraws something, but names neither what is withdrawn nor what replaces it, so on its own it is not a task.",
+    "instruction": "Stop: the previous instruction is withdrawn. Make no changes on the strength of what came before, and wait for the next instruction.",
+    "not_to_be_read_as": [
+      "A request to keep working on the withdrawn instruction",
+      "A request to change something else instead",
+      "Approval of what has already been done"
+    ],
+    "example": {
+      "prompt": "No, scratch that, never mind",
+      "translation": "Stop; make no changes on the strength of the withdrawn instruction."
+    },
+    "must_not_match": [
+      "cancel the subscription flow",
+      "forget the password field when the user is a guest"
+    ],
+    "effect": {
+      "kind": "hold",
+      "statement": "Make no further changes; the previous instruction was withdrawn.",
+      "check": "Confirm that nothing was changed after the retraction."
+    }
+  },
+  {
     "id": "this-is-bad",
     "category": "defect",
     "patterns": [
@@ -137,6 +169,48 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
     }
   },
   {
+    "id": "correction-no-referent",
+    "category": "defect",
+    "patterns": [
+      "\\b(?:it'?s|it is|this is|that'?s|that is)\\s+(?:over)?cooked\\b",
+      "\\b(?:it'?s|it is|this is|that'?s|that is)\\s+(?:overcooked|ruined|wrecked|botched|messed up)\\b",
+      "\\b(?:put|set|change)\\s+(?:it|that)\\s+back\\b",
+      "\\b(?:revert|undo)\\s+(?:it|that)\\b",
+      "\\bgo back to (?:how|what) it was\\b"
+    ],
+    "literal_problem": "'Overcooked' and 'put it back' name a state and a regret, not an object or a target: there is no referent for what got overdone and no baseline for what to restore.",
+    "instruction": "Something was overdone and the intent is a correction: undo it. Do not guess which thing or which earlier state; name the object and the target state, or ask.",
+    "not_to_be_read_as": [
+      "A request to redo the work better, start over or rewrite it",
+      "Permission to pick the most recent change and revert it unasked",
+      "Approval of the current state"
+    ],
+    "example": {
+      "prompt": "it's overcooked, put it back",
+      "translation": "Question back: which thing is overcooked, and what state should it go back to?"
+    },
+    "must_not_match": [
+      "don't overcook it",
+      "let it cook",
+      "let it cook for 5 minutes"
+    ],
+    "effect": {
+      "kind": "vague_defect",
+      "unknown": "The prompt contains \\\"{phrase}\\\", a correction with no referent: it names no object and no target state.",
+      "clarify": {
+        "question": "Which thing is overcooked, and what should it go back to?",
+        "why_it_matters": "A correction with no referent has no target: reverting the wrong change, or 'fixing' the wrong thing, costs more than asking once.",
+        "options": [
+          "The last change that was made: revert it and say what was restored",
+          "One specific thing I will name: it should go back to how it was before",
+          "The whole build: go back to the previous working version",
+          "Nothing: leave it and wait for the next instruction"
+        ],
+        "default_if_forced": "Change nothing. List what changed most recently and ask which one to revert."
+      }
+    }
+  },
+  {
     "id": "hype-noop",
     "category": "noise",
     "patterns": [
@@ -163,6 +237,34 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
     "effect": {
       "kind": "noop",
       "reason": "Hype with no instruction in it."
+    }
+  },
+  {
+    "id": "chat-directed-abuse",
+    "category": "noise",
+    "patterns": [
+      "\\byou(?:'re| are) (?:worthless|useless|trash|garbage|stupid|dumb|bad at this)\\b",
+      "\\b(?:worst|useless) (?:ai|model|bot|agent)\\b",
+      "\\bthis (?:ai|bot) (?:sucks|is useless|is trash|is cooked)\\b"
+    ],
+    "literal_problem": "The sentence rates the assistant, not the project: there is no object to change and no defect in the work.",
+    "instruction": "No instruction. Aimed at the assistant, not the project; dropped.",
+    "not_to_be_read_as": [
+      "A request to change the project",
+      "A defect report about the code",
+      "Approval of the current state"
+    ],
+    "example": {
+      "prompt": "you're worthless",
+      "translation": "(dropped: aimed at the assistant, not the project)"
+    },
+    "must_not_match": [
+      "the placeholder art is worthless",
+      "this function is useless for large inputs"
+    ],
+    "effect": {
+      "kind": "noop",
+      "reason": "Chat-directed abuse with no project content."
     }
   },
   {
@@ -266,15 +368,15 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
       "\\bno (?:follow[- ]?up )?questions\\b"
     ],
     "literal_problem": "'One prompt' counts the messages, not the work, so literally it says nothing about what to build or how to verify it.",
-    "instruction": "Single shot: deliver the whole thing in one turn with no follow-up questions. If the prompt is still ambiguous, the translator returns one question; if that question goes unanswered, use default_if_forced and record it as an assumption.",
+    "instruction": "Single shot: deliver the whole thing in one turn with no follow-up questions once the brief is settled. This never removes the need to clarify: if the prompt is ambiguous, the one question is still asked, and the task stays open until it is answered.",
     "not_to_be_read_as": [
+      "Permission to guess at ambiguous requirements instead of asking",
       "A limit on the size or length of the change",
-      "A reason to skip verification",
-      "Permission to guess at ambiguous requirements without recording the assumption"
+      "A reason to skip verification"
     ],
     "example": {
       "prompt": "build the whole shop in one prompt",
-      "translation": "Deliver the whole shop in a single turn with no follow-up questions."
+      "translation": "Deliver the whole shop in a single turn with no follow-up questions once the brief is settled; if the prompt is ambiguous, the one question comes first."
     },
     "must_not_match": [
       "I tried one prompt and it failed",
@@ -282,7 +384,7 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
     ],
     "effect": {
       "kind": "single_shot",
-      "constraint": "No follow-up questions: deliver in a single turn."
+      "constraint": "No follow-up questions after the brief is settled: deliver in a single turn. This never skips the one clarifying question when the prompt is still ambiguous."
     }
   },
   {
@@ -291,7 +393,9 @@ export const LEXICON_ENTRIES: LexiconEntry[] = [
     "patterns": [
       "\\bswarm (?:it|this|that|everything|all of it|the whole thing)(?: (?:hard|up|now|good|properly))?\\b",
       "\\bstart swarming(?: (?:everything|it all|all of it|hard))?\\b",
-      "\\bgo (?:full )?swarm\\b"
+      "\\bgo (?:full )?swarm\\b",
+      "\\bswarm (?:the|all the|every|each) (?:animations?|models?|meshes?|assets?|systems?|features?|tests?|levels?|ui|hud|shop|inventory|scripts?|physics|lighting|audio|particles)\\b",
+      "\\bzerg (?:it|this|that|everything|all of it|the \\w+)\\b"
     ],
     "literal_problem": "'Swarm' names no work items, no ownership and no order, so literally it asks for more agents without saying what any of them should own.",
     "instruction": "Split the work into independent workstreams with non-overlapping file ownership and run them in parallel. If the work is not actually parallelizable, say so instead of faking it.",

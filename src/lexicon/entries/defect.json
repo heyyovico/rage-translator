@@ -75,5 +75,47 @@
         "default_if_forced": "Change nothing. Report what you find wrong with the code and wait."
       }
     }
+  },
+  {
+    "id": "correction-no-referent",
+    "category": "defect",
+    "patterns": [
+      "\\b(?:it'?s|it is|this is|that'?s|that is)\\s+(?:over)?cooked\\b",
+      "\\b(?:it'?s|it is|this is|that'?s|that is)\\s+(?:overcooked|ruined|wrecked|botched|messed up)\\b",
+      "\\b(?:put|set|change)\\s+(?:it|that)\\s+back\\b",
+      "\\b(?:revert|undo)\\s+(?:it|that)\\b",
+      "\\bgo back to (?:how|what) it was\\b"
+    ],
+    "literal_problem": "'Overcooked' and 'put it back' name a state and a regret, not an object or a target: there is no referent for what got overdone and no baseline for what to restore.",
+    "instruction": "Something was overdone and the intent is a correction: undo it. Do not guess which thing or which earlier state; name the object and the target state, or ask.",
+    "not_to_be_read_as": [
+      "A request to redo the work better, start over or rewrite it",
+      "Permission to pick the most recent change and revert it unasked",
+      "Approval of the current state"
+    ],
+    "example": {
+      "prompt": "it's overcooked, put it back",
+      "translation": "Question back: which thing is overcooked, and what state should it go back to?"
+    },
+    "must_not_match": [
+      "don't overcook it",
+      "let it cook",
+      "let it cook for 5 minutes"
+    ],
+    "effect": {
+      "kind": "vague_defect",
+      "unknown": "The prompt contains \\\"{phrase}\\\", a correction with no referent: it names no object and no target state.",
+      "clarify": {
+        "question": "Which thing is overcooked, and what should it go back to?",
+        "why_it_matters": "A correction with no referent has no target: reverting the wrong change, or 'fixing' the wrong thing, costs more than asking once.",
+        "options": [
+          "The last change that was made: revert it and say what was restored",
+          "One specific thing I will name: it should go back to how it was before",
+          "The whole build: go back to the previous working version",
+          "Nothing: leave it and wait for the next instruction"
+        ],
+        "default_if_forced": "Change nothing. List what changed most recently and ask which one to revert."
+      }
+    }
   }
 ]

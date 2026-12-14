@@ -5,7 +5,9 @@
     "patterns": [
       "\\bswarm (?:it|this|that|everything|all of it|the whole thing)(?: (?:hard|up|now|good|properly))?\\b",
       "\\bstart swarming(?: (?:everything|it all|all of it|hard))?\\b",
-      "\\bgo (?:full )?swarm\\b"
+      "\\bgo (?:full )?swarm\\b",
+      "\\bswarm (?:the|all the|every|each) (?:animations?|models?|meshes?|assets?|systems?|features?|tests?|levels?|ui|hud|shop|inventory|scripts?|physics|lighting|audio|particles)\\b",
+      "\\bzerg (?:it|this|that|everything|all of it|the \\w+)\\b"
     ],
     "literal_problem": "'Swarm' names no work items, no ownership and no order, so literally it asks for more agents without saying what any of them should own.",
     "instruction": "Split the work into independent workstreams with non-overlapping file ownership and run them in parallel. If the work is not actually parallelizable, say so instead of faking it.",

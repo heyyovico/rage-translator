@@ -64,7 +64,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: "rage-translator", version: VERSION },
     {
       instructions:
-        "Rage Translator turns underspecified, slang-heavy coding prompts into briefs an agent can act on. Call translate_rage_prompt with the user's prompt verbatim. If it returns needs_clarification, ask the user its one question, then call it again with `answer` and `prior` to get the brief. Use lookup_idiom and list_idioms to browse the phrase lexicon.",
+        "Rage Translator turns underspecified, slang-heavy coding prompts into briefs an agent can act on. Call translate_rage_prompt with the user's prompt verbatim. If it returns needs_clarification, ask the user its one question and nothing else, then call it again with `answer` and `prior`. If the answer still leaves the task ambiguous it will ask again: ask the user again, and never invent work from a brief you were not given. Use lookup_idiom and list_idioms to browse the phrase lexicon.",
     },
   );
 

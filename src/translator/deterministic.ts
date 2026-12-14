@@ -1,5 +1,6 @@
 import { detectIdioms, fillTemplate, idiomSummary, type IdiomMatch } from "../lexicon/index.js";
 import type { ClarifyPayload } from "../lexicon/types.js";
+import { answerAsInstruction, classifyAnswer } from "./answers.js";
 import { renderBriefMarkdown, joinGoal } from "./brief.js";
 import {
   buildCheck,
@@ -8,6 +9,7 @@ import {
   extractRequirements,
   isConcretePhrase,
   isHypeOnly,
+  isLikelyNounPhrase,
 } from "./extract.js";
 import type {
   Brief,
@@ -176,6 +178,7 @@ function qualityEvidence(text: string): number {
 function nounPhrase(statement: string): string {
   const cleaned = statement
     .replace(/[.!?]+$/, "")
+    .replace(/^(?:on|in|at|to|for|with|about|of|from|into|onto|around)\s+/i, "")
     .replace(/^(?:a|an|the|my|our|some|more)\s+/i, "")
     .trim();
   const words = cleaned.split(/\s+/).slice(0, 5).join(" ");
@@ -359,10 +362,22 @@ function clarifyFrom(
   };
 }
 
-function holdResult(acc: Accumulated, idioms: Idiom[]): ReadyResult {
+function holdResult(acc: Accumulated, idioms: Idiom[], assumptions: string[] = []): ReadyResult {
+  const uniqueHolds = acc.holds.filter(
+    (hold, index) => acc.holds.findIndex((other) => other.statement === hold.statement) === index,
+  );
+  const stop =
+    uniqueHolds.length > 0
+      ? uniqueHolds
+      : [
+          {
+            statement: "Make no further changes until the next instruction arrives.",
+            check: "Confirm that no files, settings or state were changed after this brief was issued.",
+          },
+        ];
   const brief: Brief = {
     goal: "Make no changes until the next instruction.",
-    requirements: acc.holds.map((hold, index) => ({
+    requirements: stop.map((hold, index) => ({
       id: `R${index + 1}`,
       statement: ensureSentence(hold.statement),
       check: hold.check,
@@ -381,7 +396,7 @@ function holdResult(acc: Accumulated, idioms: Idiom[]): ReadyResult {
       report: "One short message: that you stopped, and what (if anything) was in flight.",
     },
     swarm: null,
-    assumptions: [],
+    assumptions,
     unknowns: [],
   };
   return {
@@ -417,8 +432,24 @@ export function translateRagePrompt(input: TranslateInput): TranslationResult {
   const answering = Boolean(input.answer && input.answer.trim() && input.prior);
   const answer = normalizeQuotes(input.answer?.trim() ?? "");
   const promptText = normalizeQuotes(input.prompt.trim());
-  const corpus = answering
-    ? `${promptText}${/[.!?]$/.test(promptText) ? " " : ". "}${answer}`
+  // Classify the instruction form, so a clicked option's descriptive tail
+  // ("Build something new: name the feature …") is never mistaken for content.
+  const verdict = answering ? classifyAnswer(answerAsInstruction(answer)) : "non_answer";
+  const answerRequirements =
+    verdict === "task" ? extractRequirements(answerAsInstruction(answer), detectIdioms(answer)).requirements : [];
+  if (verdict === "task" && answerRequirements.length === 0) {
+    // A terse action choice ("add a new one") carries no noun of its own, so it
+    // is kept as the instruction it is and repointed at the prompt's noun below.
+    const statement = ensureSentence(capitalize(answerAsInstruction(answer)));
+    answerRequirements.push({ statement, check: buildCheck(statement) });
+  }
+  const answerConcrete = answerRequirements.some((requirement) => isConcretePhrase(requirement.statement));
+
+  // A non-answer never joins the corpus: if it did, its filler would be
+  // extracted as a requirement even though the answer carries no task.
+  const answered = answering && verdict === "task";
+  const corpus = answered
+    ? `${promptText}${/[.!?]$/.test(promptText) ? " " : ". "}${answerAsInstruction(answer)}`
     : promptText;
   const projectContext = input.project_context?.trim() ?? "";
 
@@ -435,10 +466,19 @@ export function translateRagePrompt(input: TranslateInput): TranslationResult {
     return { phrase: summary.phrase, entry_id: summary.entry_id, expansion: summary.expansion };
   });
 
+  if (answering && verdict === "cancel") {
+    return holdResult(acc, allIdioms, [`The user cancelled the question with: "${answer}".`]);
+  }
+
   if (acc.holds.length > 0) return holdResult(acc, allIdioms);
 
   const extraction = extractRequirements(corpus, matches);
   const requirements: { statement: string; check: string }[] = [...extraction.requirements];
+  for (const answered of answerRequirements) {
+    if (!requirements.some((requirement) => requirement.statement === answered.statement)) {
+      requirements.push({ statement: answered.statement, check: answered.check });
+    }
+  }
   if (requirements.length === 0) {
     for (const requirement of acc.verificationRequirements) requirements.push(requirement);
   }
@@ -452,13 +492,6 @@ export function translateRagePrompt(input: TranslateInput): TranslationResult {
   }
 
   const noopOnly = requirements.length === 0 && acc.noops.length > 0 && !acc.autonomy;
-
-  const DISMISSIVE =
-    /^(?:you know|idk|i (?:don'?t|do not) know|not sure|no idea|whatever(?: you (?:think|want))?|up to you|your call|doesn'?t matter|do whatever|anything(?: you (?:want|think))?|just (?:bad|fix it)|fix it|make it (?:better|nicer))[\s.!?]*$/i;
-  const answerUsable = answering && answer.length > 0 && !DISMISSIVE.test(answer);
-  const answerRequirements =
-    answering && answerUsable ? extractRequirements(answer, detectIdioms(answer)).requirements : [];
-  const answerConcrete = answerRequirements.some((requirement) => isConcretePhrase(requirement.statement));
 
   // Ambiguity beats default_if_forced: an answer that does not settle the
   // question means the task is still ambiguous, so ask again instead of
@@ -498,7 +531,7 @@ export function translateRagePrompt(input: TranslateInput): TranslationResult {
       (!answering || answerRequirements.length === 0);
     if (bareNaming) {
       const noun = nounPhrase(requirements[0].statement);
-      if (noun && !isHypeOnly(noun)) {
+      if (noun && !isHypeOnly(noun) && isLikelyNounPhrase(noun)) {
         return clarifyFrom(bareNounClarify(noun), understood, allIdioms, acc, []);
       }
     }
@@ -517,7 +550,10 @@ export function translateRagePrompt(input: TranslateInput): TranslationResult {
     const answerKeys = new Set(answerRequirements.map((requirement) => requirement.statement));
     for (const requirement of requirements) {
       if (!answerKeys.has(requirement.statement)) continue;
-      const repointed = requirement.statement.replace(/\b(one|it|that|this|them)\b/i, promptNoun);
+      const terse = answerAsInstruction(answer).split(/\s+/).length <= 6;
+      const repointed = terse
+        ? requirement.statement.replace(/\b(one|it|that|this|them)\b/i, promptNoun)
+        : requirement.statement;
       if (repointed !== requirement.statement) {
         requirement.statement = repointed;
         requirement.check = buildCheck(repointed);
