@@ -81,3 +81,84 @@ export function renderSting() {
 
   return softClip(out, 0.58);
 }
+
+/* --------------------------------------------------------------- background */
+
+export const BG_SECONDS = 12;
+const BG_BPM = 80;
+
+function lowpass(buffer, cutoff) {
+  const alpha = 1 - Math.exp((-2 * Math.PI * cutoff) / SAMPLE_RATE);
+  let value = 0;
+  for (let i = 0; i < buffer.length; i += 1) {
+    value += alpha * (buffer[i] - value);
+    buffer[i] = value;
+  }
+}
+
+/**
+ * One four-bar loop (twelve seconds at 80 BPM) in A minor: warm triangle bass,
+ * a low-passed pulse arpeggio, and a sparse melody. The tail is folded back over
+ * the start so the loop is seamless when it repeats.
+ */
+export function renderBgLoop() {
+  const length = SAMPLE_RATE * BG_SECONDS;
+  const tail = SAMPLE_RATE * 2;
+  const work = new Float32Array(length + tail);
+  const beat = 60 / BG_BPM;
+  const bar = beat * 4;
+
+  const chords = [
+    { root: 110.0, notes: [220.0, 261.63, 329.63, 392.0] }, // A2 · Am7
+    { root: 87.31, notes: [174.61, 220.0, 261.63, 329.63] }, // F2 · Fmaj7
+    { root: 130.81, notes: [130.81, 164.81, 196.0, 246.94] }, // C3 · Cmaj7
+    { root: 98.0, notes: [196.0, 246.94, 293.66, 329.63] }, // G2 · G6
+  ];
+
+  chords.forEach((chord, index) => {
+    const start = index * bar;
+    addNote(work, { freq: chord.root, start, length: beat * 1.7, gain: 0.42, wave: "triangle", attack: 0.03, release: 0.5 });
+    addNote(work, {
+      freq: chord.root * 1.5,
+      start: start + beat * 2,
+      length: beat * 1.5,
+      gain: 0.26,
+      wave: "triangle",
+      attack: 0.03,
+      release: 0.45,
+    });
+
+    for (let step = 0; step < 8; step += 1) {
+      const note = chord.notes[step % chord.notes.length];
+      addNote(work, {
+        freq: note,
+        start: start + step * (beat / 2),
+        length: beat * 0.42,
+        gain: step % 4 === 0 ? 0.12 : 0.085,
+        wave: "square",
+        attack: 0.008,
+        release: 0.16,
+      });
+    }
+  });
+
+  lowpass(work, 1150);
+
+  const melody = [
+    { at: bar * 1 + beat * 0.5, freq: 659.25, length: beat * 0.9 },
+    { at: bar * 1 + beat * 2.5, freq: 523.25, length: beat * 0.7 },
+    { at: bar * 2 + beat * 1.5, freq: 587.33, length: beat * 0.9 },
+    { at: bar * 2 + beat * 3.0, freq: 440.0, length: beat * 0.8 },
+    { at: bar * 3 + beat * 0.5, freq: 392.0, length: beat * 0.7 },
+    { at: bar * 3 + beat * 2.0, freq: 523.25, length: beat * 1.0 },
+  ];
+  for (const note of melody) {
+    addNote(work, { freq: note.freq, start: note.at, length: note.length, gain: 0.075, wave: "triangle", attack: 0.04, release: 0.45 });
+  }
+
+  const out = new Float32Array(length);
+  for (let i = 0; i < length; i += 1) out[i] = work[i];
+  for (let i = 0; i < tail; i += 1) out[i] += work[length + i];
+
+  return softClip(out, 0.5);
+}

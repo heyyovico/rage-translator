@@ -1,4 +1,4 @@
-import { renderSting, SAMPLE_RATE } from "./audio.js";
+import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
 
 (() => {
   "use strict";
@@ -156,6 +156,11 @@ import { renderSting, SAMPLE_RATE } from "./audio.js";
   let stingPlayed = false;
   let lastClack = 0;
   let stingBuffer = null;
+  let stingSource = null;
+  let bgBuffer = null;
+  let bgSource = null;
+  let bgGain = null;
+  const BG_LEVEL = 0.3;
   const live = new Set();
 
   function engine() {
@@ -193,6 +198,10 @@ import { renderSting, SAMPLE_RATE } from "./audio.js";
     gain.gain.value = 0.62;
     source.connect(gain).connect(master);
     track(source);
+    source.addEventListener("ended", () => {
+      if (stingSource === source && soundOn) startBg();
+    });
+    stingSource = source;
     source.start();
 
     if (!reduceMotion.matches) {
@@ -241,7 +250,50 @@ import { renderSting, SAMPLE_RATE } from "./audio.js";
     tone.stop(now + 0.12);
   }
 
+  function startBg() {
+    const ctx = engine();
+    if (!ctx || !soundOn || bgSource) return;
+    if (!bgBuffer) {
+      const samples = renderBgLoop();
+      bgBuffer = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+      bgBuffer.copyToChannel(samples, 0);
+    }
+    const now = ctx.currentTime;
+    bgSource = ctx.createBufferSource();
+    bgSource.buffer = bgBuffer;
+    bgSource.loop = true;
+    bgGain = ctx.createGain();
+    bgGain.gain.setValueAtTime(0.0001, now);
+    bgGain.gain.linearRampToValueAtTime(BG_LEVEL, now + 1.6);
+    bgSource.connect(bgGain).connect(master);
+    bgSource.start(now);
+    document.documentElement.dataset.bgm = "on";
+  }
+
+  function stopBg() {
+    if (document.documentElement.dataset.bgm) document.documentElement.dataset.bgm = "off";
+    if (!bgSource) return;
+    const source = bgSource;
+    const gain = bgGain;
+    bgSource = null;
+    bgGain = null;
+    if (audio) {
+      try {
+        source.stop(audio.currentTime + 0.02);
+      } catch {
+        /* already stopped */
+      }
+    }
+    try {
+      source.disconnect();
+      gain.disconnect();
+    } catch {
+      /* disconnected with the node */
+    }
+  }
+
   function silence() {
+    stopBg();
     if (!audio) return;
     const now = audio.currentTime;
     master.gain.cancelScheduledValues(now);
@@ -267,13 +319,21 @@ import { renderSting, SAMPLE_RATE } from "./audio.js";
         master.gain.cancelScheduledValues(ctx.currentTime);
         master.gain.setValueAtTime(1, ctx.currentTime);
       }
-      playSting();
+      if (stingPlayed) startBg();
+      else playSting();
     } else {
       silence();
     }
   }
 
+  document.documentElement.dataset.bgm = "off";
   soundBtn.addEventListener("click", () => setSound(!soundOn));
+
+  document.addEventListener("visibilitychange", () => {
+    if (!audio || !soundOn) return;
+    if (document.hidden) void audio.suspend();
+    else void audio.resume();
+  });
 
   /* ------------------------------------------------------------ star count */
 

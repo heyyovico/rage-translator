@@ -3,13 +3,27 @@
  * Renders the page's startup sting to a WAV file using the same synthesis the
  * browser plays (site/audio.js). No dependencies.
  *
- *   node scripts/render-sound.mjs out.wav
+ *   node scripts/render-sound.mjs out.wav        # the startup sting
+ *   node scripts/render-sound.mjs out.wav bg     # sting, then one music loop
  */
 import { writeFileSync } from "node:fs";
-import { renderSting, SAMPLE_RATE } from "../site/audio.js";
+import { renderBgLoop, renderSting, SAMPLE_RATE } from "../site/audio.js";
 
 const target = process.argv[2] ?? "startup-sting.wav";
-const samples = renderSting();
+const withMusic = process.argv[3] === "bg";
+
+const samples = withMusic
+  ? (() => {
+      const sting = renderSting();
+      const loop = renderBgLoop();
+      const gap = new Float32Array(Math.round(SAMPLE_RATE * 0.15));
+      const out = new Float32Array(sting.length + gap.length + loop.length);
+      out.set(sting, 0);
+      out.set(gap, sting.length);
+      out.set(loop, sting.length + gap.length);
+      return out;
+    })()
+  : renderSting();
 
 const bytes = Buffer.alloc(44 + samples.length * 2);
 bytes.write("RIFF", 0);
