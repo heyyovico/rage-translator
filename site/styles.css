@@ -488,7 +488,15 @@ code {
 .credits { max-width: 88ch; display: grid; gap: 10px; }
 .credits p { margin: 0; font-size: 13px; line-height: 1.6; color: #b3abc4; }
 .credits strong { color: var(--lavender); font-weight: 600; }
-.disclosure { color: #b3abc4; }
+.sponsors {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(14px, 1.8vw, 22px);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px;
+}
+.sponsor-name { margin: 0; font-size: 15px; }
+.sponsor-name a { color: var(--cream); text-decoration-color: rgba(245, 236, 214, 0.4); }
+.sponsor-name a:hover { color: var(--apricot-hi); }
+.disclosure { margin: 0; flex: 1 1 320px; font-size: 12.5px; line-height: 1.6; color: #b3abc4; }
 
 /* ---------------- panels ---------------- */
 
