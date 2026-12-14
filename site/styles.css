@@ -295,8 +295,9 @@ code {
 
 .sample-label {
   width: min(820px, 92%);
-  margin: clamp(12px, 1.4vw, 20px) auto 8px;
+  margin: clamp(14px, 1.6vw, 22px) auto 16px;
   font-size: 10.5px;
+  line-height: 1.3;
   color: var(--lavender);
   letter-spacing: 0.18em;
 }
@@ -656,7 +657,7 @@ code {
   .tool svg { width: 14px; height: 14px; }
   .tool.repo-link { font-size: 12px; }
   .dialogue {
-    width: auto; margin: -10px 4px 0;
+    width: auto; margin: 0 4px;
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 14px 14px 18px;
