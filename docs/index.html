@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rage-translate — a prompt translator for coding agents</title>
+<meta name="description" content="rage-translate turns rage prompts into briefs a coding agent can act on. Install the skill once, then type /rage-translate in a new session. Night shift edition.">
+<meta property="og:title" content="rage-translate — Night Shift">
+<meta property="og:description" content="A prompt translator for coding agents. Install the skill once, keep chatting.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161224">
+<link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/dm-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pixelify-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#how-to-play">Skip to how to play</a>
+
+<main class="page">
+
+  <section class="game" id="game" aria-labelledby="wordmark">
+    <div class="stage">
+      <picture>
+        <source media="(max-width: 720px)" srcset="assets/img/stage-mobile.png">
+        <img class="stage-img" src="assets/img/stage.png" width="800" height="266" alt="" aria-hidden="true" decoding="async">
+      </picture>
+      <div class="rain" aria-hidden="true"><i></i><i></i></div>
+      <span class="city-blink b1" aria-hidden="true"></span>
+      <span class="city-blink b2" aria-hidden="true"></span>
+      <div class="screen" id="screen">
+        <h1 class="wordmark" id="wordmark">rage-translate</h1>
+      </div>
+      <div class="screen-glow" aria-hidden="true"></div>
+      <div class="hud">
+        <div class="hud-player">
+          <span class="pixel-label hud-p1">P1</span>
+          <span class="hearts" id="hearts" aria-hidden="true">
+            <svg class="heart" viewBox="0 0 7 6"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>
+            <svg class="heart" viewBox="0 0 7 6"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>
+            <svg class="heart" viewBox="0 0 7 6"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>
+            <span class="hearts-restore" id="hearts-restore" aria-hidden="true"></span>
+          </span>
+          <span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sr-only" id="hearts-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="hud-tools">
+          <button class="tool sound" id="sound" type="button" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-on"><path d="M1 6h3l4-3v10L4 10H1z"/><path d="M11 6a3 3 0 0 1 0 4M13 4a6 6 0 0 1 0 8"/></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-off" hidden><path d="M1 6h3l4-3v10L4 10H1z"/><path d="M10 6l4 4M14 6l-4 4"/></svg>
+            <span class="tool-label">Sound off</span>
+          </button>
+          <a class="tool repo-link" href="https://github.com/heyyovico/ai-translatorrr">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <section class="dialogue" id="dialogue" aria-label="Example exchange" aria-live="polite" aria-atomic="true">
+      <button class="portrait" id="portrait" type="button" aria-describedby="portrait-hint">
+        <img src="assets/img/portrait.png" width="87" height="86" alt="" decoding="async">
+        <span class="sr-only" id="portrait-hint">Next example prompt</span>
+      </button>
+      <div class="lines">
+        <p class="line you"><span class="pixel-label tag tag-you">You</span><span class="line-text" id="you-text">it’s still broken. don’t rewrite the whole thing.</span></p>
+        <p class="line agent"><span class="chev" aria-hidden="true">›</span><span class="pixel-label tag tag-agent">Agent</span><span class="line-text" id="agent-text">What still breaks, and what did you expect instead?</span></p>
+        <p class="line-note" id="line-note">Two readings, so: exactly one question.</p>
+      </div>
+      <span class="next-arrow" id="next-arrow" aria-hidden="true"></span>
+      <span class="burst" id="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </section>
+
+    <nav class="menu" aria-label="Main">
+      <button class="menu-item menu-skill" id="open-skill" type="button">
+        <span class="cursor" aria-hidden="true"></span>Get the skill
+      </button>
+      <button class="menu-item menu-next" id="next-prompt" type="button">
+        Next prompt <kbd>Esc</kbd>
+      </button>
+      <button class="menu-item menu-dict" id="open-dictionary" type="button">Dictionary</button>
+    </nav>
+
+    <div class="platforms">
+      <ul class="platform-list" aria-label="Works with">
+        <li><img src="assets/img/logo-capy.png" width="26" height="25" alt="Capy"></li>
+        <li><img src="assets/img/logo-claude-code.png" width="26" height="26" alt="Claude Code"></li>
+        <li><img src="assets/img/logo-codex.png" width="25" height="26" alt="Codex"></li>
+        <li><img src="assets/img/logo-antigravity.png" width="28" height="26" alt="Antigravity"></li>
+        <li><img src="assets/img/logo-cursor.png" width="23" height="26" alt="Cursor"></li>
+      </ul>
+      <p class="platform-line">A prompt translator for coding agents.</p>
+    </div>
+  </section>
+
+  <section class="howto" id="how-to-play" aria-labelledby="howto-title">
+    <div class="howto-head">
+      <p class="pixel-label section-label">How to play</p>
+      <h2 id="howto-title">Install the skill once.</h2>
+      <p class="lede">One file. It answers in the conversation you start, and keeps answering until you say “stop translating” or open a new session.</p>
+      <div class="install-bar">
+        <a class="btn btn-primary" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
+        <button class="btn btn-ghost" id="copy-path" type="button" data-copy=".agents/skills/rage-translate/SKILL.md">Copy file path</button>
+        <span class="install-note">or <a href="#panel-skill" id="install-steps-link">see every host</a></span>
+        <span class="copy-flash" id="copy-flash" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num" aria-hidden="true">01</span>
+        <h3>Open a new session.</h3>
+        <p>Drop the skill file at <code>.agents/<wbr>skills/<wbr>rage-translate/<wbr>SKILL.md</code>, then start a fresh chat. Skills load when a session starts.</p>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">02</span>
+        <h3>Type <span class="nowrap">/rage-translate</span>.</h3>
+        <p>Run it bare to switch translation on for the conversation, or attach a prompt to translate just that one. Use your client’s skill picker, or <code>$rage-translate</code> where that is the syntax.</p>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">03</span>
+        <h3>Keep chatting.</h3>
+        <p>It keeps translating later requests in that same conversation. Say “stop translating” to switch it off, or start a new session.</p>
+      </li>
+    </ol>
+
+    <div class="exchange" aria-label="What a follow-up looks like">
+      <div class="exchange-row">
+        <p class="pixel-label tag tag-you">You</p>
+        <p class="exchange-text">“it’s still broken. don’t rewrite the whole thing.”</p>
+      </div>
+      <div class="exchange-branch">
+        <div class="branch">
+          <p class="pixel-label branch-label">When the ask is clear → brief</p>
+          <p class="exchange-text">Fix the save bug in the loader only. Leave the renderer and the menu alone. Done when a reload keeps the last checkpoint and the existing save tests still pass.</p>
+        </div>
+        <div class="branch">
+          <p class="pixel-label branch-label">When it’s vague → one question</p>
+          <p class="exchange-text">What still breaks, and what did you expect instead?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <p class="footer-word"><span class="pixel-label">rage-translate</span></p>
+      <p class="footer-line">An open-source skill that turns rage into a brief. <a href="https://github.com/heyyovico/ai-translatorrr">Source on GitHub <span aria-hidden="true">↗</span></a> · MIT</p>
+    </div>
+    <div class="credits">
+      <p><strong>Sources &amp; credits.</strong> The night-shift scene, CRT and portrait are original pixel art drawn for this page. Capy, Claude Code, Codex, Antigravity and Cursor marks belong to their owners and are used to show where the skill runs. Type is <a href="https://fonts.google.com/specimen/Pixelify+Sans">Pixelify Sans</a> and <a href="https://fonts.google.com/specimen/DM+Sans">DM Sans</a>, both under the SIL Open Font License (license files ship beside the fonts). Dictionary entries carry their own sources where one is known.</p>
+      <p class="disclosure">Disclosure: I am a Capy Ambassador and I used Capy to build rage-translate. I receive Capy Max for free through the program.</p>
+    </div>
+  </footer>
+</main>
+
+<dialog class="panel" id="panel-skill" aria-labelledby="skill-title">
+  <div class="panel-inner">
+    <header class="panel-head">
+      <p class="pixel-label section-label">Get the skill</p>
+      <h2 id="skill-title">One file, one new session.</h2>
+      <button class="panel-close" type="button" data-close>
+        <span class="sr-only">Close</span><span aria-hidden="true">✕</span><span class="keycap" aria-hidden="true">Esc</span>
+      </button>
+    </header>
+
+    <div class="panel-body">
+      <div class="download-row">
+        <a class="btn btn-primary" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
+        <a class="btn btn-ghost" href="downloads/rage-translate.zip" download="rage-translate.zip">Download the folder</a>
+        <button class="btn btn-ghost" type="button" id="copy-steps">Copy install steps</button>
+        <span class="copy-flash" id="skill-flash" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="host">
+        <h3>Capy</h3>
+        <ol class="host-steps">
+          <li>Save the file at <code>.agents/<wbr>skills/<wbr>rage-translate/<wbr>SKILL.md</code> in the project you are working in.</li>
+          <li>Open a <strong>fresh thread</strong> so the skill loads with the session.</li>
+          <li>Type <code>/rage-translate</code> (or pick it from the skill menu) and speak plainly.</li>
+        </ol>
+      </div>
+
+      <div class="host">
+        <h3>Claude Code, Codex, Antigravity, Cursor</h3>
+        <ol class="host-steps">
+          <li>Put the same folder in that client’s skills directory and start a new session.</li>
+          <li>Invoke it as <code>/rage-translate</code> or <code>$rage-translate</code> — whichever your host uses for skills.</li>
+          <li>Host-specific notes and the full file live in the <a href="https://github.com/heyyovico/ai-translatorrr">repository</a>.</li>
+        </ol>
+        <p class="host-alt">If your client installs from GitHub, <code>npx skills add heyyovico/ai-translatorrr --skill rage-translate</code> works once the repository is public.</p>
+      </div>
+
+      <p class="panel-note">The skill runs in your agent, in the conversation you start. It keeps translating later requests in that same conversation until you say “stop translating” or open a new session — it does not reach into other chats.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="panel panel-dict" id="panel-dictionary" aria-labelledby="dict-title">
+  <div class="panel-inner">
+    <header class="panel-head">
+      <p class="pixel-label section-label">Dictionary</p>
+      <h2 id="dict-title">What the words mean.</h2>
+      <button class="panel-close" type="button" data-close>
+        <span class="sr-only">Close</span><span aria-hidden="true">✕</span><span class="keycap" aria-hidden="true">Esc</span>
+      </button>
+    </header>
+
+    <div class="dict-tools">
+      <label class="sr-only" for="dict-search">Search the dictionary</label>
+      <input id="dict-search" class="dict-search" type="search" placeholder="Search a phrase or a meaning" autocomplete="off" spellcheck="false">
+      <p class="dict-count" id="dict-count" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="dict-body">
+      <ul class="dict-list" id="dict-list" aria-label="Phrases"></ul>
+      <article class="dict-detail" id="dict-detail" aria-live="polite"></article>
+    </div>
+    <p class="panel-note" id="dict-note"></p>
+  </div>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

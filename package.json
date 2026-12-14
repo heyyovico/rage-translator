@@ -20,6 +20,8 @@
   ],
   "scripts": {
     "build": "npm run lexicon:index && tsc -p tsconfig.build.json",
+    "build:site": "node scripts/build-site.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
