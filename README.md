@@ -17,11 +17,11 @@ Two files, copied into your repository:
 - [`.agents/skills/rage-translate/SKILL.md`](.agents/skills/rage-translate/SKILL.md) — the skill
 - [`.agents/skills/rage-translate/dictionary.json`](.agents/skills/rage-translate/dictionary.json) — the same phrases as data, for tooling
 
-From a checkout of this repo:
+From a checkout of this repo, into your project:
 
 ```bash
-mkdir -p .agents/skills
-cp -r .agents/skills/rage-translate .agents/skills/
+mkdir -p ../your-project/.agents/skills
+cp -r .agents/skills/rage-translate ../your-project/.agents/skills/
 ```
 
 Direct download (works once this repository is public):
