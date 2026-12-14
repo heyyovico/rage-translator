@@ -712,14 +712,13 @@ code {
   .rain { width: 31.3%; top: 0; height: 39.2%; }
   .city-blink { display: none; }
   .hud { top: 2.4%; left: 3%; right: 3%; gap: 8px; }
-  .brand { gap: 6px; padding: 3px; }
+  .brand { gap: 6px; padding: 3px 9px 3px 3px; }
   .brand-mark { width: 24px; height: 24px; }
-  .brand-name { display: none; }
+  .brand-name { font-size: 12px; }
   .hud-tools { gap: 10px; }
   .tool { font-size: 12px; gap: 5px; padding: 3px; }
   .tool svg { width: 15px; height: 15px; }
   .tool-label { display: none; }
-  .dict-link { font-size: 12px; }
   .tool.repo-link { gap: 5px; padding: 4px 9px 4px 7px; }
   .repo-link .octocat { width: 13px; height: 13px; }
   .repo-text { font-size: 11px; }
@@ -757,7 +756,17 @@ code {
   .panel { box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px var(--cream); }
 }
 
+@media (max-width: 640px) {
+  .dict-link { display: none; }
+}
+
 @media (max-width: 380px) {
+  .hud { gap: 6px; }
+  .brand { gap: 5px; padding: 2px 7px 2px 2px; }
+  .brand-mark { width: 21px; height: 21px; }
+  .brand-name { font-size: 11px; }
+  .hud-tools { gap: 7px; }
+  .tool.repo-link { padding: 3px 8px 3px 6px; }
   .crt-game { padding: 5px 6px 4px; gap: 2px; }
   .line-text { font-size: 10.5px; line-height: 1.25; }
   .crt-game .tag { font-size: 7.5px; }
