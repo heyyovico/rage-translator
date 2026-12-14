@@ -1,0 +1,64 @@
+[
+  {
+    "id": "hold-on",
+    "category": "control",
+    "patterns": [
+      "\\bhold on\\b(?!\\s+(?:to|for)\\b)",
+      "(?:^|[.!?;,]\\s*)wait\\b(?!\\s+(?:for|until|till|on|to|and|while)\\b)"
+    ],
+    "literal_problem": "'Hold on' and 'wait' say nothing about what state things are in or how long the pause lasts; read literally they are not a task at all.",
+    "instruction": "Stop. Make no further changes until the next instruction arrives.",
+    "not_to_be_read_as": [
+      "A request to wait for a build, a test run or a process to finish",
+      "A request to slow down or be more careful",
+      "Approval of what has been done so far"
+    ],
+    "example": {
+      "prompt": "hold on",
+      "translation": "Stop; make no further changes until the next instruction."
+    },
+    "must_not_match": [
+      "wait for the build to finish",
+      "wait until the tests pass",
+      "hold on to the save data",
+      "the await keyword"
+    ],
+    "effect": {
+      "kind": "hold",
+      "statement": "Make no further changes until the next instruction arrives.",
+      "check": "Confirm that no files, settings or state were changed after this brief was issued."
+    }
+  },
+  {
+    "id": "retraction",
+    "category": "control",
+    "patterns": [
+      "\\bnever ?mind\\b",
+      "\\bnvm\\b",
+      "\\bscratch (?:that|it)\\b",
+      "\\bforget (?:it|that)\\b",
+      "\\bcancel (?:that|it)\\b",
+      "\\bdisregard (?:that|my last (?:message|prompt))\\b"
+    ],
+    "literal_problem": "'Never mind' withdraws something, but names neither what is withdrawn nor what replaces it, so on its own it is not a task.",
+    "instruction": "Stop: the previous instruction is withdrawn. Make no changes on the strength of what came before, and wait for the next instruction.",
+    "not_to_be_read_as": [
+      "A request to keep working on the withdrawn instruction",
+      "A request to change something else instead",
+      "Approval of what has already been done"
+    ],
+    "example": {
+      "prompt": "No, scratch that, never mind",
+      "translation": "Stop; make no changes on the strength of the withdrawn instruction."
+    },
+    "must_not_match": [
+      "cancel the subscription flow",
+      "forget the password field when the user is a guest"
+    ],
+    "effect": {
+      "kind": "hold",
+      "statement": "Make no further changes; the previous instruction was withdrawn.",
+      "check": "Confirm that nothing was changed after the retraction."
+    }
+  }
+]

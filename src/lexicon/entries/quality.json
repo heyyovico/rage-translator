@@ -1,0 +1,30 @@
+[
+  {
+    "id": "quality-bar-not-a-primitive",
+    "category": "quality",
+    "patterns": [
+      "\\bnot just an? (?<primitive>circle|box|cube|sphere|square|cylinder|cone|capsule|block|plane|primitive)\\b",
+      "\\bnot just an? (?<primitive>[\\w-]+),? (?:but )?a (?<adjective>(?:nice|good|proper|real|cool|pretty|great|beautiful|little|big|small|lovely|clean)\\s+)+(?<target>[\\w-]+)"
+    ],
+    "literal_problem": "'Nice' and 'not just a circle' set a bar but never say what shape, size, materials or detail would clear it, so an agent cannot tell a pass from a fail.",
+    "instruction": "This is a quality bar, not a specification: the result must not read as a bare {primitive}. Restate the target look in concrete, checkable terms (silhouette, proportions, materials, detail) before implementing, or ask.",
+    "not_to_be_read_as": [
+      "A requirement for more geometry, more code or a longer build",
+      "Permission to ignore the named thing and build something else",
+      "A measurable specification on its own"
+    ],
+    "example": {
+      "prompt": "I want an island, but not just a circle, a nice little island",
+      "translation": "An island must exist and must not read as a bare circle; restate the target look in concrete, checkable terms (silhouette, proportions, materials, detail) or ask before building."
+    },
+    "must_not_match": [
+      "the circle is not just a shape",
+      "not just anyone can do this"
+    ],
+    "effect": {
+      "kind": "quality_bar",
+      "constraint": "The result must not read as a bare primitive (a plain {primitive} with nothing else is a failure). Before implementing, restate the target look in concrete, checkable terms (silhouette, proportions, materials, detail) and confirm it, or ask.",
+      "unknown": "'{phrase}' is a quality bar, not a specification: the concrete look is not stated, so the agent must restate it or ask before building."
+    }
+  }
+]

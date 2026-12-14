@@ -1,0 +1,32 @@
+[
+  {
+    "id": "swarm-it",
+    "category": "swarm",
+    "patterns": [
+      "\\bswarm (?:it|this|that|everything|all of it|the whole thing)(?: (?:hard|up|now|good|properly))?\\b",
+      "\\bstart swarming(?: (?:everything|it all|all of it|hard))?\\b",
+      "\\bgo (?:full )?swarm\\b",
+      "\\bswarm (?:the|all the|every|each) (?:animations?|models?|meshes?|assets?|systems?|features?|tests?|levels?|ui|hud|shop|inventory|scripts?|physics|lighting|audio|particles)\\b",
+      "\\bzerg (?:it|this|that|everything|all of it|the \\w+)\\b"
+    ],
+    "literal_problem": "'Swarm' names no work items, no ownership and no order, so literally it asks for more agents without saying what any of them should own.",
+    "instruction": "Split the work into independent workstreams with non-overlapping file ownership and run them in parallel. If the work is not actually parallelizable, say so instead of faking it.",
+    "not_to_be_read_as": [
+      "A reason to duplicate effort or to run the same work in several agents",
+      "Permission to let two workstreams edit the same file",
+      "A substitute for naming the work"
+    ],
+    "example": {
+      "prompt": "add the shop and the inventory, swarm it hard",
+      "translation": "Split the work into independent workstreams (shop, inventory) with non-overlapping file ownership and run them in parallel; if they cannot be separated, say so."
+    },
+    "must_not_match": [
+      "a swarm of enemies",
+      "the bees swarmed"
+    ],
+    "effect": {
+      "kind": "swarm",
+      "rule": "Split the work into independent workstreams with non-overlapping file ownership and run them in parallel. If the work is not actually parallelizable, say so instead of faking it."
+    }
+  }
+]

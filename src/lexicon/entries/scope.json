@@ -1,0 +1,37 @@
+[
+  {
+    "id": "dont-overcook",
+    "category": "scope",
+    "patterns": [
+      "\\bdon'?t overcook\\b",
+      "\\bdo not overcook\\b",
+      "\\bno overcooking\\b",
+      "\\bdon'?t overdo it\\b",
+      "\\bdon'?t go overboard\\b"
+    ],
+    "literal_problem": "'Overcook' is a cooking metaphor with no referent in software, so it states a feeling about scope rather than a boundary an agent can check.",
+    "instruction": "Implement only the items named in the prompt. No extra features, no refactors, no polish. Stop when the named items work.",
+    "not_to_be_read_as": [
+      "A request for simpler or cleaner code",
+      "Permission to leave a named item half-done",
+      "An instruction to cut the named items down"
+    ],
+    "example": {
+      "prompt": "add the dash ability but don't overcook",
+      "translation": "Add the dash ability and nothing else. No extra features, no refactors, no polish; stop when the dash works."
+    },
+    "must_not_match": [
+      "overcooked the design",
+      "the stew was overcooked"
+    ],
+    "effect": {
+      "kind": "scope_limit",
+      "constraint": "Implement only the named items and stop when they work.",
+      "out_of_scope": [
+        "Extra features beyond the named items",
+        "Refactors that the named items do not require",
+        "Polish, cleanup or restyling beyond the named items"
+      ]
+    }
+  }
+]
