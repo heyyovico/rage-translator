@@ -1,0 +1,32 @@
+[
+  {
+    "id": "one-prompt",
+    "category": "single-shot",
+    "patterns": [
+      "\\b(?:in|with|using|from) (?:one|a single|1) prompt\\b",
+      "\\bone[- ]shot\\b",
+      "\\bsingle[- ]shot\\b",
+      "\\bdon'?t ask (?:me )?(?:any )?questions\\b",
+      "\\bno (?:follow[- ]?up )?questions\\b"
+    ],
+    "literal_problem": "'One prompt' counts the messages, not the work, so literally it says nothing about what to build or how to verify it.",
+    "instruction": "Single shot: deliver the whole thing in one turn with no follow-up questions. If the prompt is still ambiguous, the translator returns one question; if that question goes unanswered, use default_if_forced and record it as an assumption.",
+    "not_to_be_read_as": [
+      "A limit on the size or length of the change",
+      "A reason to skip verification",
+      "Permission to guess at ambiguous requirements without recording the assumption"
+    ],
+    "example": {
+      "prompt": "build the whole shop in one prompt",
+      "translation": "Deliver the whole shop in a single turn with no follow-up questions."
+    },
+    "must_not_match": [
+      "I tried one prompt and it failed",
+      "one prompt template"
+    ],
+    "effect": {
+      "kind": "single_shot",
+      "constraint": "No follow-up questions: deliver in a single turn."
+    }
+  }
+]

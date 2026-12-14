@@ -1,0 +1,29 @@
+[
+  {
+    "id": "priority-weight",
+    "category": "priority",
+    "patterns": [
+      "\\bdon'?t spend (?:too |so |that |very )*(?:much|a lot of|too much|so much) time on (?<low>[^,.!?;]+?),?\\s+(?:and\\s+)?(?:spend|put|focus|use|devote)\\s+(?:more |most |the |your )*(?:time|effort|energy)\\s+(?:on|into|to|towards?)\\s+(?<high>[^,.!?;]+?)(?=\\s+(?:and|but|then|also|plus)\\s+|[,.!?;]|$)",
+      "\\bspend (?:less|not much|minimal|little) time on (?<low>[^,.!?;]+?),?\\s+and\\s+(?:spend\\s+)?(?:more|most)\\s+(?:time|effort|energy)\\s+(?:on|into|to)\\s+(?<high>[^,.!?;]+?)(?=\\s+(?:and|but|then|also|plus)\\s+|[,.!?;]|$)"
+    ],
+    "literal_problem": "The sentence talks about time, not about what gets built, so read literally it looks like permission to drop the first item.",
+    "instruction": "This is a priority weight, not a scope cut: spend little time on {low} and most of the time on {high}. Both stay in scope.",
+    "not_to_be_read_as": [
+      "A scope cut: permission to skip or delete {low}",
+      "A quality bar for {high}",
+      "A deadline or a time budget"
+    ],
+    "example": {
+      "prompt": "don't spend much time on the menu, spend time on the gameplay",
+      "translation": "Priorities: the menu is low weight, the gameplay is high weight. Both stay in scope; the weights are about effort only."
+    },
+    "must_not_match": [
+      "don't spend much time on the menu",
+      "spend time on the gameplay"
+    ],
+    "effect": {
+      "kind": "priority",
+      "constraint": "Both \"{low}\" and \"{high}\" are in scope; the weights are about effort, not about whether an item is built."
+    }
+  }
+]

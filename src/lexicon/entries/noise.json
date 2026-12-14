@@ -1,0 +1,31 @@
+[
+  {
+    "id": "hype-noop",
+    "category": "noise",
+    "patterns": [
+      "\\bi'?m a (?:dev|developer|programmer|engineer|coder) now\\b",
+      "\\bi am a (?:dev|developer|programmer|engineer|coder) now\\b",
+      "\\bwe(?:'re| are) so back\\b",
+      "\\b(?:this|that|it)(?:'s| is) (?:so )?(?:sick|awesome|amazing|fire|goated|peak|beautiful|insane|wild)\\b"
+    ],
+    "literal_problem": "The sentence reports a feeling or a status, not a change to make, so there is nothing in it for an agent to do.",
+    "instruction": "No instruction. Nothing to translate; dropped.",
+    "not_to_be_read_as": [
+      "A request to change anything",
+      "Approval of the current state of the work",
+      "A reason to stop or to start"
+    ],
+    "example": {
+      "prompt": "I'm a dev now",
+      "translation": "(dropped: no instruction)"
+    },
+    "must_not_match": [
+      "make this awesome",
+      "I'm a dev"
+    ],
+    "effect": {
+      "kind": "noop",
+      "reason": "Hype with no instruction in it."
+    }
+  }
+]

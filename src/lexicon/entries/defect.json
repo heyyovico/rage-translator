@@ -1,0 +1,79 @@
+[
+  {
+    "id": "this-is-bad",
+    "category": "defect",
+    "patterns": [
+      "\\bthis is (?:so |really |pretty |kinda |super )?(?:bad|terrible|awful|garbage|trash|horrible|wrong|broken|messed up|ugly|useless)\\s*(?=[,.!?]|\\n|$)",
+      "\\bthis sucks\\s*(?=[,.!?]|\\n|$)",
+      "\\bit(?:'s| is) (?:so |really |pretty |kinda |super )?(?:bad|broken|wrong|terrible|awful|garbage|trash)\\s*(?=[,.!?]|\\n|$)"
+    ],
+    "literal_problem": "'This' identifies nothing and 'bad' says nothing about what is wrong, so the sentence reports a feeling with no defect in it.",
+    "instruction": "Names no defect and no target. Do not guess what to change: ask what specifically is wrong.",
+    "not_to_be_read_as": [
+      "A request to change something, anything, to make the complaint go away",
+      "A statement that everything is wrong",
+      "Approval to rewrite the named area"
+    ],
+    "example": {
+      "prompt": "this is bad",
+      "translation": "Question back: what specifically is wrong, and what should it look like or do instead?"
+    },
+    "must_not_match": [
+      "this is bad luck",
+      "the answer is wrong"
+    ],
+    "effect": {
+      "kind": "vague_defect",
+      "unknown": "The prompt contains \"{phrase}\", which names no specific defect and no target.",
+      "clarify": {
+        "question": "What specifically is wrong, and what should it look like or do instead?",
+        "why_it_matters": "The phrase names no defect and no target, so any change would be a guess that could make things worse.",
+        "options": [
+          "One specific thing is broken or wrong: name the part and what you see",
+          "The look is wrong: describe what it should look like instead",
+          "The behaviour is wrong: say what it does now and what it should do",
+          "Nothing is actually broken: make no changes and wait for the next instruction"
+        ],
+        "default_if_forced": "Change nothing. Report what you see as wrong and wait."
+      }
+    }
+  },
+  {
+    "id": "code-in-shambles",
+    "category": "defect",
+    "patterns": [
+      "\\bcode(?:base)?(?:'s| is| is in| in| looks like)? (?:in )?(?:shambles|a mess|a disaster|a wreck|trash|garbage|horrible|terrible|awful|ugly)\\b",
+      "\\bthe code is (?:so |really |pretty |kinda |super )?(?:bad|terrible|awful|garbage|trash|horrible|ugly)\\b"
+    ],
+    "literal_problem": "'Shambles' is a state of mind, not a defect report: it names no file, no function, no failure and no end state.",
+    "instruction": "Names no defect. Do not start a cleanup or a rewrite on the strength of this phrase: ask what specifically is wrong with the code.",
+    "not_to_be_read_as": [
+      "A request to refactor, rewrite or clean up the codebase",
+      "A statement that the code does not run",
+      "Permission to change code that is not named"
+    ],
+    "example": {
+      "prompt": "bro the code is in shambles",
+      "translation": "Question back: what specifically is wrong with the code: does it not run, does it do the wrong thing, or is it just messy?"
+    },
+    "must_not_match": [
+      "garbage collection code",
+      "the code is in the shambles folder"
+    ],
+    "effect": {
+      "kind": "vague_defect",
+      "unknown": "The prompt contains \"{phrase}\", which names no specific defect in the code.",
+      "clarify": {
+        "question": "What specifically is wrong with the code: does it not run, does it do the wrong thing, or is it just messy?",
+        "why_it_matters": "A cleanup, a bug fix and a rewrite are very different pieces of work, and the phrase does not say which one is wanted.",
+        "options": [
+          "It does not run: share the error or say what happens when you run it",
+          "It runs but does the wrong thing: say what it does and what it should do",
+          "It works but is messy: clean it up without changing behaviour",
+          "It is too long or too complex: name the part to split up or simplify"
+        ],
+        "default_if_forced": "Change nothing. Report what you find wrong with the code and wait."
+      }
+    }
+  }
+]
