@@ -240,8 +240,8 @@ code {
   margin: 0;
   font-family: var(--pixel);
   font-weight: 700;
-  font-size: 11cqw;
-  font-size: round(11cqw, 8px);
+  font-size: 10.6cqw;
+  font-size: round(10.6cqw, 8px);
   line-height: 1;
   letter-spacing: 0;
   color: #291f38;
