@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rage Translator — say it angry, ship it calm</title>
+<meta name="description" content="A keyless MCP tool for people who code by shouting at agents. It turns a rough request into scope, constraints and checks — or asks one question if it would have to guess. Open source, pre-launch.">
+<meta name="theme-color" content="#F2EBDD">
+<meta property="og:title" content="Rage Translator — say it angry, ship it calm">
+<meta property="og:description" content="Turns an angry prompt into scope, constraints and checks. One question if it would have to guess. Keyless MCP tool, open source.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sourceserif4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.remove('no-js');</script>
+</head>
+<body>
+<a class="skip" href="#specimen">Skip to the specimen</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="mk-interrobang" viewBox="0 0 48 64">
+    <path d="M12.6 19.2C12.2 8.2 22.6 3.2 31.6 5.4 40.8 7.6 43 18.6 37.6 25 33.6 29.8 26.4 30.4 25 37.6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <path d="M28.4 43.4 32.6 55.6" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="14.6" cy="56.6" r="4.2" fill="var(--verm)"/>
+  </symbol>
+  <symbol id="mk-circle" viewBox="0 0 100 44">
+    <path pathLength="1" d="M5.5 21.5C5 9.4 21.7 3.2 45.8 3.6 72.6 4 95.4 9.2 94.6 22.4 93.8 35.4 70.6 41.6 46.4 41.2 19.4 40.8 4.6 33.8 6.6 17.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <path pathLength="1" d="M11.4 9.8C24.4 4.6 40.6 3.4 56.2 4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".85"/>
+  </symbol>
+  <symbol id="mk-strike" viewBox="0 0 100 24">
+    <path pathLength="1" d="M2 13.4C20.6 8.6 39.2 16.6 59 11.2 74.6 6.8 88.4 11.8 98 9.6" fill="none" stroke="var(--stock)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <path pathLength="1" d="M2 13.4C20.6 8.6 39.2 16.6 59 11.2 74.6 6.8 88.4 11.8 98 9.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="mk-caret" viewBox="0 0 24 20">
+    <path pathLength="1" d="M3 15.4 12 4.2 21 15.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="mk-ext" viewBox="0 0 12 12">
+    <path d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+  </symbol>
+</svg>
+
+<header class="masthead">
+  <div class="masthead__row">
+    <a class="wordmark" href="#top">
+      <svg class="wordmark__mark" viewBox="0 0 48 64" aria-hidden="true"><use href="#mk-interrobang"/></svg>
+      <span class="wordmark__rage">Rage</span><span class="wordmark__serif">translator</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#specimen">Specimen</a>
+      <a href="#reading">Reading</a>
+      <a href="#lexicon">Lexicon</a>
+      <a href="#setup">Setup</a>
+      <a class="nav__ext" href="https://github.com/heyyovico/ai-translatorrr" rel="noopener">Source <svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ext"/></svg></a>
+    </nav>
+  </div>
+  <div class="dateline">
+    <p class="dateline__meta mono">Keyless MCP tool <span>/</span> open source <span>/</span> pre-launch</p>
+    <p class="dateline__tag">Say it angry. Ship it calm.</p>
+  </div>
+</header>
+
+<main id="top">
+
+  <section id="specimen" class="specimen" aria-labelledby="specimen-title">
+    <h1 class="vh" id="specimen-title">Rage Translator turns an angry prompt into a scoped instruction and the checks that prove it</h1>
+
+    <div class="plates" role="tablist" aria-label="Example plates">
+      <button class="plate" id="tab-1" role="tab" aria-selected="true" aria-controls="plate-1" tabindex="0">
+        <span class="plate__no mono">01</span><span class="plate__name">Fix the login button</span>
+      </button>
+      <button class="plate" id="tab-2" role="tab" aria-selected="false" aria-controls="plate-2" tabindex="-1">
+        <span class="plate__no mono">02</span><span class="plate__name">Make no mistakes</span>
+      </button>
+      <button class="plate" id="tab-3" role="tab" aria-selected="false" aria-controls="plate-3" tabindex="-1">
+        <span class="plate__no mono">03</span><span class="plate__name">Go crazy, not the API</span>
+      </button>
+      <button class="plate" id="tab-4" role="tab" aria-selected="false" aria-controls="plate-4" tabindex="-1">
+        <span class="plate__no mono">04</span><span class="plate__name">Not AI slop</span>
+      </button>
+      <button class="plate" id="tab-5" role="tab" aria-selected="false" aria-controls="plate-5" tabindex="-1">
+        <span class="plate__no mono">05</span><span class="plate__name">Scratch that</span>
+      </button>
+    </div>
+
+    <div class="panels">
+
+      <article class="panel is-active" id="plate-1" role="tabpanel" aria-labelledby="tab-1" data-plate="1">
+        <div class="sheet">
+          <div class="rage-col">
+            <div class="over">
+              <span class="mono">Plate 01 / 05 — login button</span>
+              <span class="stamp mono" aria-hidden="true">Specimen · not a live translator</span>
+            </div>
+            <p class="rage">Fix the login <span class="keep">button<span class="caret" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span>.</span> Make <span class="mark mark--circle">no mistakes.<svg class="mark__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><use href="#mk-circle"/></svg></span></p>
+            <div class="notes">
+              <p class="note"><span class="note__mk note__mk--caret" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span><span><span class="ins">on click</span> — the reproduction</span></p>
+              <p class="note"><span class="note__mk note__mk--circle" aria-hidden="true"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><use href="#mk-circle"/></svg></span><span>= nothing I didn’t name changes</span></p>
+            </div>
+          </div>
+          <div class="calm-col">
+            <div class="calm-head">
+              <span class="mono">Translation</span>
+              <button class="copy" type="button" data-copy-from="calm-1" data-label="Copy" data-copy-note="Translation copied to clipboard">Copy</button>
+            </div>
+            <p class="calm" id="calm-1">The Sign in button does nothing on click. Fix its submit handler so the form posts. Don’t restyle anything and don’t touch auth.</p>
+            <p class="calm-foot mono">Scope · constraints · 4 checks</p>
+          </div>
+        </div>
+        <ol class="checks">
+          <li><span class="check__no mono">01</span><span class="check__label mono">Reproduce</span><p>Click Sign in where it fails. The request never leaves the page.</p></li>
+          <li><span class="check__no mono">02</span><span class="check__label mono">Narrow</span><p>Only the button’s submit handler and its form. No restyling, no auth changes.</p></li>
+          <li><span class="check__no mono">03</span><span class="check__label mono">Verify</span><p>One POST, one navigation, no double submit on a double click.</p></li>
+          <li><span class="check__no mono">04</span><span class="check__label mono">Report</span><p>Say which browsers you did not test.</p></li>
+        </ol>
+      </article>
+
+      <article class="panel" id="plate-2" role="tabpanel" aria-labelledby="tab-2" data-plate="2" hidden>
+        <div class="sheet">
+          <div class="rage-col">
+            <div class="over">
+              <span class="mono">Plate 02 / 05 — the guard with nothing to guard</span>
+              <span class="stamp mono" aria-hidden="true">Specimen · not a live translator</span>
+            </div>
+            <p class="rage">Make no<br>mistakes.<span class="bigmark" aria-hidden="true"><svg viewBox="0 0 48 64"><use href="#mk-interrobang"/></svg></span></p>
+            <div class="notes">
+              <p class="note"><span class="note__mk note__mk--mark" aria-hidden="true"><svg viewBox="0 0 48 64"><use href="#mk-interrobang"/></svg></span><span>= a guard, and no task to guard</span></p>
+            </div>
+          </div>
+          <div class="calm-col calm-col--ask">
+            <div class="calm-head">
+              <span class="mono">It doesn’t translate — it asks</span>
+            </div>
+            <p class="calm">No task has been named, so there is nothing here to get right. It stops instead of inventing a plan, and returns one question.</p>
+            <p class="calm-foot mono">One question · then it waits</p>
+          </div>
+        </div>
+        <div class="ask">
+          <div class="ask__mark" aria-hidden="true"><svg viewBox="0 0 48 64"><use href="#mk-interrobang"/></svg></div>
+          <div class="ask__body">
+            <span class="mono ask__label">The question</span>
+            <p class="ask__q">What task should I verify?</p>
+            <p class="ask__sub">It won’t pick one for you, and it won’t guess which of the forty things you mean. One question, then it waits for your answer.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="plate-3" role="tabpanel" aria-labelledby="tab-3" data-plate="3" hidden>
+        <div class="sheet">
+          <div class="rage-col">
+            <div class="over">
+              <span class="mono">Plate 03 / 05 — an effort dial with a hard edge</span>
+              <span class="stamp mono" aria-hidden="true">Specimen · not a live translator</span>
+            </div>
+            <p class="rage"><span class="mark mark--circle">Don’t touch the API.<svg class="mark__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><use href="#mk-circle"/></svg></span> <span class="keep">crazy<span class="caret caret--after" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span></span> on settings.</p>
+            <div class="notes">
+              <p class="note"><span class="note__mk note__mk--circle" aria-hidden="true"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><use href="#mk-circle"/></svg></span><span>= the constraint, not a wish</span></p>
+              <p class="note"><span class="note__mk note__mk--caret" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span><span><span class="ins">layout, labels, spacing</span> — what crazy may touch</span></p>
+            </div>
+          </div>
+          <div class="calm-col">
+            <div class="calm-head">
+              <span class="mono">Translation</span>
+              <button class="copy" type="button" data-copy-from="calm-3" data-label="Copy" data-copy-note="Translation copied to clipboard">Copy</button>
+            </div>
+            <p class="calm" id="calm-3">Redesign the settings page: layout, labels, spacing. Every request and response keeps its current shape.</p>
+            <p class="calm-foot mono">Scope · 1 constraint · 4 checks</p>
+          </div>
+        </div>
+        <ol class="checks">
+          <li><span class="check__no mono">01</span><span class="check__label mono">Enumerate</span><p>List what may change: layout, labels, spacing. Nothing else.</p></li>
+          <li><span class="check__no mono">02</span><span class="check__label mono">Freeze</span><p>Every request and response keeps its current shape.</p></li>
+          <li><span class="check__no mono">03</span><span class="check__label mono">Verify</span><p>Recorded responses match before and after, field for field.</p></li>
+          <li><span class="check__no mono">04</span><span class="check__label mono">Report</span><p>Name everything you wanted to change and did not.</p></li>
+        </ol>
+      </article>
+
+      <article class="panel" id="plate-4" role="tabpanel" aria-labelledby="tab-4" data-plate="4" hidden>
+        <div class="sheet">
+          <div class="rage-col">
+            <div class="over">
+              <span class="mono">Plate 04 / 05 — a feeling, decoded</span>
+              <span class="stamp mono" aria-hidden="true">Specimen · not a live translator</span>
+            </div>
+            <p class="rage">Make it not look like <span class="mark mark--circle">AI slop<span class="caret caret--after" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span>.<svg class="mark__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><use href="#mk-circle"/></svg></span></p>
+            <div class="notes">
+              <p class="note"><span class="note__mk note__mk--caret" aria-hidden="true"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span><span><span class="ins">the centred hero, the gradient, three equal cards</span></span></p>
+              <p class="note"><span class="note__mk note__mk--circle" aria-hidden="true"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><use href="#mk-circle"/></svg></span><span>= a feeling turned into a list</span></p>
+            </div>
+          </div>
+          <div class="calm-col">
+            <div class="calm-head">
+              <span class="mono">Translation</span>
+              <button class="copy" type="button" data-copy-from="calm-4" data-label="Copy" data-copy-note="Translation copied to clipboard">Copy</button>
+            </div>
+            <p class="calm" id="calm-4">Remove the default look: the centred hero, the background gradient, three equal cards, filler copy. Keep the type scale and the palette.</p>
+            <p class="calm-foot mono">Scope · kept · 4 checks</p>
+          </div>
+        </div>
+        <ol class="checks">
+          <li><span class="check__no mono">01</span><span class="check__label mono">Inventory</span><p>Read the existing tokens before replacing anything.</p></li>
+          <li><span class="check__no mono">02</span><span class="check__label mono">Narrow</span><p>Change the visual layer only. No new components.</p></li>
+          <li><span class="check__no mono">03</span><span class="check__label mono">Verify</span><p>Screenshots at 390 and 1440, before and after.</p></li>
+          <li><span class="check__no mono">04</span><span class="check__label mono">Report</span><p>List every element you removed.</p></li>
+        </ol>
+      </article>
+
+      <article class="panel" id="plate-5" role="tabpanel" aria-labelledby="tab-5" data-plate="5" hidden>
+        <div class="sheet">
+          <div class="rage-col">
+            <div class="over">
+              <span class="mono">Plate 05 / 05 — the retraction</span>
+              <span class="stamp mono" aria-hidden="true">Specimen · not a live translator</span>
+            </div>
+            <p class="rage">No — <span class="mark mark--strike">scratch that.<svg class="mark__svg" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><use href="#mk-strike"/></svg></span> <span class="mark mark--circle">Put the nav back.<svg class="mark__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><use href="#mk-circle"/></svg></span></p>
+            <div class="notes">
+              <p class="note"><span class="note__mk note__mk--strike" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><use href="#mk-strike"/></svg></span><span>= drop the last instruction</span></p>
+              <p class="note"><span class="note__mk note__mk--circle" aria-hidden="true"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><use href="#mk-circle"/></svg></span><span><span class="ins">revert</span> — don’t rebuild it</span></p>
+            </div>
+          </div>
+          <div class="calm-col">
+            <div class="calm-head">
+              <span class="mono">Translation</span>
+              <button class="copy" type="button" data-copy-from="calm-5" data-label="Copy" data-copy-note="Translation copied to clipboard">Copy</button>
+            </div>
+            <p class="calm" id="calm-5">Undo the navigation change from the last run. Restore the previous layout and labels. Keep the contrast fix.</p>
+            <p class="calm-foot mono">Revert · keep · 4 checks</p>
+          </div>
+        </div>
+        <ol class="checks">
+          <li><span class="check__no mono">01</span><span class="check__label mono">Locate</span><p>Find the change from the last run. Name the files.</p></li>
+          <li><span class="check__no mono">02</span><span class="check__label mono">Revert</span><p>Restore the previous nav layout and labels. Nothing else.</p></li>
+          <li><span class="check__no mono">03</span><span class="check__label mono">Verify</span><p>Compare with the screenshot from before that run.</p></li>
+          <li><span class="check__no mono">04</span><span class="check__label mono">Report</span><p>Say if the contrast fix can’t be separated from the revert.</p></li>
+        </ol>
+      </article>
+
+    </div>
+
+    <p class="spec-next">
+      <span class="mono spec-next__label">Next</span>
+      <a class="spec-next__link" href="#setup">Setup — connect it in Capy, in three steps <svg class="spec-next__arrow" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1v10M1.8 7.4 6 11.8l4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+    </p>
+  </section>
+
+  <section id="reading" class="band" aria-labelledby="reading-title">
+    <header class="band__head">
+      <span class="mono band__no">§ 01</span>
+      <h2 class="band__title" id="reading-title">One sentence, three answers</h2>
+    </header>
+    <div class="band__body">
+      <div class="prose">
+        <p class="dropcap">Rage Translator is a tool your agent calls with your exact words. It gives back a scope, the checks that prove the scope was met, and — when your sentence cannot be narrowed without guessing — one question instead of a plan.</p>
+        <p>The dictionary isn’t the point. <em>Cooked</em>, <em>aura</em>, <em>slop</em>, <em>swarm</em> mean something different every few weeks, and half of what you say is steering a run already in flight. What stays fixed is the shape of the answer: change this, leave that, prove it here.</p>
+        <p>It reads the sentence, not your repository, and it never asks for your code. Connecting it does nothing on its own — your agent has to be told to call it, which is one line in your host instructions.</p>
+      </div>
+      <div class="reading-rail">
+        <div class="legend">
+          <h3 class="mono">The marks</h3>
+          <dl>
+            <div class="legend__row">
+              <dt><span class="legend__glyph"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><use href="#mk-circle"/></svg></span></dt>
+              <dd>The constraint you meant, written down.</dd>
+            </div>
+            <div class="legend__row">
+              <dt><span class="legend__glyph legend__glyph--strike"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><use href="#mk-strike"/></svg></span></dt>
+              <dd>Scope the agent should drop, not perform.</dd>
+            </div>
+            <div class="legend__row">
+              <dt><span class="legend__glyph legend__glyph--caret"><svg viewBox="0 0 24 20"><use href="#mk-caret"/></svg></span></dt>
+              <dd>The detail it had to infer to be useful.</dd>
+            </div>
+            <div class="legend__row">
+              <dt><span class="legend__glyph legend__glyph--mark"><svg viewBox="0 0 48 64"><use href="#mk-interrobang"/></svg></span></dt>
+              <dd>The one question, when inferring would be guessing.</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="returns">
+          <h3 class="mono">What comes back</h3>
+          <dl class="returns__list">
+            <div><dt class="mono">scope</dt><dd>one paragraph, imperative</dd></div>
+            <div><dt class="mono">constraints</dt><dd>the parts not to touch</dd></div>
+            <div><dt class="mono">checks</dt><dd>two to four, each verifiable</dd></div>
+            <div><dt class="mono">question</dt><dd>at most one, only if needed</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lexicon" class="band" aria-labelledby="lexicon-title">
+    <header class="band__head">
+      <span class="mono band__no">§ 02</span>
+      <h2 class="band__title" id="lexicon-title">The lexicon</h2>
+      <p class="band__note">Eight sentences, read the way the tool reads them. The served lexicon lives in the repo and changes as the vocabulary does.</p>
+    </header>
+    <table class="lex">
+      <thead>
+        <tr><th scope="col" class="mono">You said</th><th scope="col" class="mono">What it’s asking for</th><th scope="col" class="mono">Check it adds</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" data-label="You said"><q>make no mistakes</q></th><td data-label="Means">Don’t change anything I didn’t name.</td><td data-label="Check added" class="mono">Diff stays inside the named files</td></tr>
+        <tr><th scope="row" data-label="You said"><q>it’s cooked</q></th><td data-label="Means">Something is broken and I can’t tell you what.</td><td data-label="Check added" class="mono">Reproduce it before editing</td></tr>
+        <tr><th scope="row" data-label="You said"><q>overcooked</q></th><td data-label="Means">You did more than I asked.</td><td data-label="Check added" class="mono">Smallest passing change wins</td></tr>
+        <tr><th scope="row" data-label="You said"><q>put it back</q></th><td data-label="Means">Undo the last change, don’t improve it.</td><td data-label="Check added" class="mono">Previous behaviour restored</td></tr>
+        <tr><th scope="row" data-label="You said"><q>slop</q></th><td data-label="Means">Output I’ve seen from everything else.</td><td data-label="Check added" class="mono">Name what gets removed</td></tr>
+        <tr><th scope="row" data-label="You said"><q>aura</q></th><td data-label="Means">It feels right at a glance.</td><td data-label="Check added" class="mono">Screenshot at real size</td></tr>
+        <tr><th scope="row" data-label="You said"><q>swarm it</q></th><td data-label="Means">Several attempts at once; I’ll judge.</td><td data-label="Check added" class="mono">Keep one result, discard the rest</td></tr>
+        <tr><th scope="row" data-label="You said"><q>you’re not working</q></th><td data-label="Means">I can’t see progress.</td><td data-label="Check added" class="mono">Report the current step</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="setup" class="band band--setup" aria-labelledby="setup-title">
+    <header class="band__head">
+      <span class="mono band__no">§ 03</span>
+      <h2 class="band__title" id="setup-title">Setup</h2>
+      <p class="band__status mono" data-prelaunch-only>Pre-launch — no hosted endpoint yet</p>
+      <p class="band__status mono" data-live-only hidden>Live — endpoint open</p>
+    </header>
+
+    <p class="setup__lead">The hosted endpoint opens at launch, on this same origin. Until then the server runs from source — and either way, step 03 is the part that makes it work.</p>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="step__no mono">01</span>
+        <div class="step__body">
+          <h3>Connect it in Capy</h3>
+          <p>In Capy, open Settings → MCP &amp; plugins, add a remote Streamable HTTP server, paste the endpoint, save. No account, no key, no sign-in. The same server answers any other MCP client that speaks Streamable HTTP.</p>
+          <div class="endpoint">
+            <span class="mono endpoint__label">Endpoint</span>
+            <code id="endpoint" data-endpoint>/mcp</code>
+            <button class="copy" type="button" data-copy-from="endpoint" data-label="Copy" data-copy-note="Endpoint copied" data-live-only hidden>Copy</button>
+            <span class="endpoint__pending mono" data-prelaunch-only>not public yet</span>
+          </div>
+          <p class="fine" data-prelaunch-only>Same origin, same Worker as this page. It answers nothing until launch is switched on — until then, use step 02. It reads the sentence, not your repository, so don’t paste private code into it.</p>
+          <p class="fine" data-live-only hidden>Keyless. It reads the sentence, not your repository — don’t paste private code into it.</p>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="step__no mono">02</span>
+        <div class="step__body">
+          <h3>Or run it from source</h3>
+          <p>The server is a local stdio process. Clone the repository, build it, and point your MCP host at the entry file its README names.</p>
+          <div class="code">
+            <code id="clone">git clone https://github.com/heyyovico/ai-translatorrr</code>
+            <button class="copy" type="button" data-copy-from="clone" data-label="Copy" data-copy-note="Clone command copied">Copy</button>
+          </div>
+          <div class="code code--block">
+            <pre><code id="hostcfg">{
+  "mcpServers": {
+    "rage-translator": {
+      "command": "node",
+      "args": ["/path/to/ai-translatorrr/dist/index.js"]
+    }
+  }
+}</code></pre>
+            <button class="copy" type="button" data-copy-from="hostcfg" data-label="Copy" data-copy-note="Host config copied">Copy</button>
+          </div>
+          <p class="fine">This is the shape of a host config, not a published path. The exact entry point and build step ship with the first release, in the repository README.</p>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="step__no mono">03</span>
+        <div class="step__body">
+          <h3>Tell the agent to use it</h3>
+          <p>Connecting a tool doesn’t make an agent call it. Add this to your host instructions or project rules — it works from today, in any host.</p>
+          <div class="paste">
+            <div class="paste__head">
+              <span class="mono">Instruction to paste</span>
+              <button class="copy" type="button" data-copy-from="instr" data-label="Copy" data-copy-note="Instruction copied — paste it into your agent’s rules">Copy</button>
+            </div>
+            <p class="paste__body" id="instr">Before you edit anything, call the Rage Translator tool with my exact request. Work to the scope and checks it returns. If it returns a question, ask me that question before changing files.</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <div class="colophon__top">
+    <a class="wordmark wordmark--small" href="#top" aria-label="Rage Translator — back to top">
+      <svg class="wordmark__mark" viewBox="0 0 48 64" aria-hidden="true"><use href="#mk-interrobang"/></svg>
+      <span class="wordmark__rage">Rage</span><span class="wordmark__serif">translator</span>
+    </a>
+    <p class="colophon__credit">Built with <a href="https://capy.ai" rel="noopener">Capy</a> by Vico. I get Capy Max free as a Capy Ambassador.</p>
+  </div>
+  <div class="colophon__fine">
+    <p>Source and licence: <a href="https://github.com/heyyovico/ai-translatorrr" rel="noopener">github.com/heyyovico/ai-translatorrr</a>, MIT. Set in <span class="fname">Archivo</span> (Omnibus-Type), <span class="fname">Source Serif 4</span> (Adobe) and <span class="fname">IBM Plex Mono</span> (IBM), all under the SIL Open Font License 1.1, served from this page rather than a third party. No analytics, no cookies, no tracking pixels.</p>
+    <p class="colophon__date mono">Specimen sheet · December 2026</p>
+  </div>
+</footer>
+
+<div class="live mono" role="status" aria-live="polite"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
