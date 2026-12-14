@@ -133,7 +133,7 @@ code {
   user-select: none;
 }
 
-.rain { position: absolute; left: 0; top: 0.9%; width: 40%; height: 42.7%; overflow: hidden; pointer-events: none; }
+.rain { position: absolute; left: 0; top: 0; width: 40%; height: 42.4%; overflow: hidden; pointer-events: none; }
 .rain i {
   position: absolute; inset: -30% -20%;
   background-image: repeating-linear-gradient(
@@ -154,15 +154,15 @@ code {
   background: #ffd9a8; opacity: 0; pointer-events: none;
   animation: blink 9s steps(1, end) infinite;
 }
-.city-blink.b1 { left: 10%; top: 21.3%; animation-delay: 1.5s; }
-.city-blink.b2 { left: 69.3%; top: 15%; animation-delay: 5.2s; }
+.city-blink.b1 { left: 10%; top: 15.2%; animation-delay: 1.5s; }
+.city-blink.b2 { left: 69.3%; top: 7.4%; animation-delay: 5.2s; }
 @keyframes blink { 0%, 92% { opacity: 0; } 93%, 97% { opacity: 0.85; } 98%, 100% { opacity: 0; } }
 
 /* ---------------- the CRT ---------------- */
 
 .crt {
   position: absolute;
-  left: 28.571%; top: 24.889%; width: 42.857%; height: 43.556%;
+  left: 28.571%; top: 19.565%; width: 42.857%; height: 53.261%;
   z-index: 2;
   border-radius: 2px;
   overflow: hidden;
@@ -366,7 +366,7 @@ code {
 
 .hud {
   position: absolute;
-  top: 2.1%;
+  top: clamp(7px, 2.1%, 16px);
   left: clamp(12px, 2.6%, 44px);
   right: clamp(12px, 2.8%, 48px);
   z-index: 6;
@@ -433,7 +433,7 @@ code {
 
 .stage::after {
   content: "";
-  position: absolute; left: 0; right: 0; bottom: 0; height: 46px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
   background: linear-gradient(to bottom, rgba(22, 18, 36, 0), rgba(22, 18, 36, 0.92));
   pointer-events: none;
 }
