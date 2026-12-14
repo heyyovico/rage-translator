@@ -58,6 +58,7 @@
 *::after { box-sizing: border-box; }
 
 html {
+  color-scheme: light;
   background: var(--stock);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
