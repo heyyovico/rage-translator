@@ -21,7 +21,7 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
     {
       you: "fix the duplicate loot bug. don’t touch the HUD.",
       agent:
-        "Scope: the loot pickup path only. Done when picking the same item twice adds one to the count and the HUD renders unchanged. Run the existing loot tests before you report back.",
+        "Scope: loot pickup only. Done when a second pickup adds one to the count and the loot tests pass.",
       kind: "brief",
     },
     {
@@ -37,7 +37,7 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
     {
       you: "zerg the menu polish. make it simple, don’t overcook it.",
       agent:
-        "Split the two dials: scope stays one menu, effort goes to parallel passes. Done when spacing holds at 390px and 1440px. Keep the winning pass, delete the rest.",
+        "Scope stays one menu, effort goes parallel. Done when spacing holds at 390 and 1440. Keep the best pass.",
       kind: "brief",
     },
   ];
@@ -45,19 +45,22 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
   /* ------------------------------------------------------------------ refs */
 
   const $ = (id) => document.getElementById(id);
-  const dialogue = $("dialogue");
+  const crt = $("crt");
+  const crtTitle = $("crt-title");
+  const crtGame = $("crt-game");
+  const crtScene = $("crt-scene");
   const youText = $("you-text");
   const agentText = $("agent-text");
   const hearts = [...document.querySelectorAll(".heart")];
   const meterTicks = [...document.querySelectorAll("#meter i")];
-  const heartsStatus = $("hearts-status");
   const heartsRestore = $("hearts-restore");
   const burst = $("burst");
-  const screen = $("screen");
   const portrait = $("portrait");
   const nextBtn = $("next-prompt");
-  const openSkill = $("open-skill");
+  const heroInstall = $("hero-install");
+  const heroHow = $("hero-how");
   const openDict = $("open-dictionary");
+  const howtoDict = $("howto-dictionary");
   const skillPanel = $("panel-skill");
   const dictPanel = $("panel-dictionary");
   const search = $("dict-search");
@@ -69,92 +72,15 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
   let index = 0;
   let lastOpener = null;
 
-  const menuItems = [...document.querySelectorAll(".menu-item")];
-  const setCursor = (active) => {
-    for (const item of menuItems) {
-      if (item === active) item.setAttribute("data-cursor", "");
-      else item.removeAttribute("data-cursor");
-    }
-  };
-  setCursor(menuItems[0]);
-  for (const item of menuItems) {
-    item.addEventListener("pointerenter", () => setCursor(item));
-    item.addEventListener("focus", () => setCursor(item));
-  }
+  /* ----------------------------------------------------- audio state (shared) */
 
-  /* ---------------------------------------------------------------- exercise */
-
-  meterTicks.forEach((tick, i) => tick.classList.toggle("on", i === 0));
-
-  function paint(animate) {
-    const example = EXAMPLES[index];
-    youText.textContent = example.you;
-    agentText.textContent = example.agent;
-
-    meterTicks.forEach((tick, i) => {
-      const filled = Math.round(((index + 1) / EXAMPLES.length) * meterTicks.length);
-      tick.classList.toggle("on", i < filled);
-    });
-
-    if (!animate) return;
-
-    dialogue.classList.remove("swap");
-    void dialogue.offsetWidth;
-    dialogue.classList.add("swap");
-    setTimeout(() => dialogue.classList.remove("swap"), 300);
-
-
-    if (!reduceMotion.matches) {
-      const heart = hearts[index % hearts.length];
-      heart.classList.remove("punched");
-      void heart.offsetWidth;
-      heart.classList.add("punched");
-      setTimeout(() => heart.classList.remove("punched"), 420);
-
-      burst.classList.remove("go");
-      void burst.offsetWidth;
-      burst.classList.add("go");
-      setTimeout(() => burst.classList.remove("go"), 560);
-
-      screen.classList.remove("flash");
-      void screen.offsetWidth;
-      screen.classList.add("flash");
-      setTimeout(() => screen.classList.remove("flash"), 460);
-
-      heartsRestore.classList.remove("on");
-      void heartsRestore.offsetWidth;
-      heartsRestore.classList.add("on");
-      setTimeout(() => heartsRestore.classList.remove("on"), 540);
-    }
-
-    playClack();
-  }
-
-  function cycle(step) {
-    index = (index + step + EXAMPLES.length) % EXAMPLES.length;
-    paint(true);
-  }
-
-  paint(false);
-
-  portrait.addEventListener("click", () => cycle(1));
-  nextBtn.addEventListener("click", () => cycle(1));
-  portrait.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      cycle(1);
-    }
-  });
-
-  /* ------------------------------------------------------------------ sound */
-
-  const soundBtn = $("sound");
-  const soundLabel = $("sound-label");
   let audio = null;
   let master = null;
-  let soundOn = false;
+  let soundOn = true;
+  let armed = false;
   let stingPlayed = false;
   let lastClack = 0;
+  let lastBlip = 0;
   let stingBuffer = null;
   let stingSource = null;
   let bgBuffer = null;
@@ -162,6 +88,213 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
   let bgGain = null;
   const BG_LEVEL = 0.3;
   const live = new Set();
+
+  /* ---------------------------------------------------------------- exercise */
+
+  meterTicks.forEach((tick, i) => tick.classList.toggle("on", i === 0));
+
+  const TITLE_HOLD = 1800;
+  const SCENE_DWELL = 3800;
+  let titleTimer = null;
+  let titleDone = false;
+  const YOU_SPEED = 27;
+  const AGENT_SPEED = 21;
+  const liveRegion = $("scene-live");
+
+  let typingTimer = null;
+  let dwellTimer = null;
+  let paused = false;
+  let finished = false;
+
+  function clearTyping() {
+    if (typingTimer) clearTimeout(typingTimer);
+    typingTimer = null;
+    youText.classList.remove("typing");
+    agentText.classList.remove("typing");
+  }
+
+  function clearDwell() {
+    if (dwellTimer) clearTimeout(dwellTimer);
+    dwellTimer = null;
+  }
+
+  function updateMeter() {
+    meterTicks.forEach((tick, i) => {
+      const filled = Math.round(((index + 1) / EXAMPLES.length) * meterTicks.length);
+      tick.classList.toggle("on", i < filled);
+    });
+  }
+
+  function announce(example) {
+    liveRegion.textContent = `Scene ${index + 1} of ${EXAMPLES.length}. You said: ${example.you} The agent replied: ${example.agent}`;
+  }
+
+  function typeInto(element, text, speed, done) {
+    let position = 0;
+    element.classList.add("typing");
+    element.textContent = "";
+    const step = () => {
+      position += 1;
+      element.textContent = text.slice(0, position);
+      if (position % 3 === 0) playBlip();
+      if (position >= text.length) {
+        element.classList.remove("typing");
+        done();
+        return;
+      }
+      typingTimer = setTimeout(step, speed);
+    };
+    step();
+  }
+
+  function scheduleAdvance() {
+    clearDwell();
+    if (paused || reduceMotion.matches) return;
+    dwellTimer = setTimeout(() => {
+      dwellTimer = null;
+      if (paused || anyPanelOpen() || document.hidden) return;
+      cycle(1);
+    }, SCENE_DWELL);
+  }
+
+  function finishScene() {
+    finished = true;
+    announce(EXAMPLES[index]);
+    scheduleAdvance();
+  }
+
+  function paint(animate) {
+    const example = EXAMPLES[index];
+    clearTyping();
+    clearDwell();
+    updateMeter();
+    crtScene.textContent = `${index + 1}/${EXAMPLES.length}`;
+
+    const instant = !animate || reduceMotion.matches;
+    if (instant) {
+      youText.textContent = example.you;
+      agentText.textContent = example.agent;
+      finished = true;
+      announce(example);
+      return;
+    }
+
+    finished = false;
+    youText.textContent = "";
+    agentText.textContent = "";
+    typeInto(youText, example.you, YOU_SPEED, () => {
+      typingTimer = setTimeout(() => {
+        typeInto(agentText, example.agent, AGENT_SPEED, finishScene);
+      }, 350);
+    });
+
+    crtGame.classList.remove("swap");
+    void crtGame.offsetWidth;
+    crtGame.classList.add("swap");
+    setTimeout(() => crtGame.classList.remove("swap"), 300);
+
+    const heart = hearts[index % hearts.length];
+    heart.classList.remove("punched");
+    void heart.offsetWidth;
+    heart.classList.add("punched");
+    setTimeout(() => heart.classList.remove("punched"), 420);
+
+    burst.classList.remove("go");
+    void burst.offsetWidth;
+    burst.classList.add("go");
+    setTimeout(() => burst.classList.remove("go"), 560);
+
+    crt.classList.remove("power");
+    void crt.offsetWidth;
+    crt.classList.add("power");
+    setTimeout(() => crt.classList.remove("power"), 500);
+
+    heartsRestore.classList.remove("on");
+    void heartsRestore.offsetWidth;
+    heartsRestore.classList.add("on");
+    setTimeout(() => heartsRestore.classList.remove("on"), 540);
+
+    playClack();
+  }
+
+  function cycle(step) {
+    clearTyping();
+    clearDwell();
+    index = (index + step + EXAMPLES.length) % EXAMPLES.length;
+    paint(true);
+  }
+
+  function setPaused(next) {
+    if (paused === next) return;
+    paused = next;
+    if (paused) clearDwell();
+    else if (finished) scheduleAdvance();
+  }
+
+  function startGame() {
+    if (titleDone) return;
+    titleDone = true;
+    clearTimeout(titleTimer);
+    titleTimer = null;
+    crtGame.hidden = false;
+    requestAnimationFrame(() => {
+      crt.classList.add("is-game");
+      paint(true);
+    });
+    crt.classList.add("power");
+    setTimeout(() => crt.classList.remove("power"), 500);
+  }
+
+  function advance() {
+    if (!titleDone) {
+      startGame();
+      return;
+    }
+    cycle(1);
+  }
+
+  paint(false);
+  if (reduceMotion.matches) {
+    startGame();
+  } else {
+    titleTimer = setTimeout(startGame, TITLE_HOLD);
+  }
+
+  crt.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
+    advance();
+  });
+
+  portrait.addEventListener("click", (event) => {
+    event.stopPropagation();
+    advance();
+  });
+  if (nextBtn) {
+    nextBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      advance();
+    });
+  }
+  portrait.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      advance();
+    }
+  });
+
+  crt.addEventListener("pointerenter", () => setPaused(true));
+  crt.addEventListener("pointerleave", () => setPaused(false));
+  crt.addEventListener("focusin", () => setPaused(true));
+  crt.addEventListener("focusout", (event) => {
+    if (!crt.contains(event.relatedTarget)) setPaused(false);
+  });
+  document.addEventListener("visibilitychange", () => setPaused(document.hidden));
+
+  /* ------------------------------------------------------------------ sound */
+
+  const soundBtn = $("sound");
+  const soundLabel = $("sound-label");
 
   function engine() {
     if (!audio) {
@@ -172,7 +305,6 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
       master.gain.value = 1;
       master.connect(audio.destination);
     }
-    if (audio.state === "suspended") void audio.resume();
     return audio;
   }
 
@@ -208,6 +340,22 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
       document.getElementById("game").classList.add("waking");
       setTimeout(() => document.getElementById("game").classList.remove("waking"), 1100);
     }
+  }
+
+  function playBlip() {
+    if (!soundOn || !audio || audio.state !== "running") return;
+    const now = audio.currentTime;
+    if (now - lastBlip < 0.045) return;
+    lastBlip = now;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(760, now);
+    gain.gain.setValueAtTime(0.018, now);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.03);
+    osc.connect(gain).connect(master);
+    osc.start(now);
+    osc.stop(now + 0.035);
   }
 
   function playClack() {
@@ -308,90 +456,96 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
     live.clear();
   }
 
+  function beginAudio() {
+    const ctx = audio;
+    if (!ctx || !soundOn) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(1, now);
+    document.documentElement.dataset.audio = "running";
+    if (stingPlayed) startBg();
+    else playSting();
+  }
+
+  function arm() {
+    if (armed || !soundOn) return;
+    armed = true;
+    document.documentElement.dataset.audio = "armed";
+    window.addEventListener("pointerdown", onUnlock, true);
+    window.addEventListener("keydown", onUnlock, true);
+    window.addEventListener("touchstart", onUnlock, { capture: true, passive: true });
+  }
+
+  function disarm() {
+    if (!armed) return;
+    armed = false;
+    window.removeEventListener("pointerdown", onUnlock, true);
+    window.removeEventListener("keydown", onUnlock, true);
+    window.removeEventListener("touchstart", onUnlock, true);
+  }
+
+  function onUnlock(event) {
+    if (!armed || !soundOn) return;
+    if (event.target instanceof Element && event.target.closest("#sound")) return;
+    disarm();
+    const ctx = engine();
+    if (!ctx) return;
+    Promise.resolve(ctx.resume())
+      .then(() => {
+        if (soundOn && ctx.state === "running") beginAudio();
+        else arm();
+      })
+      .catch(() => arm());
+  }
+
+  function tryStart() {
+    const ctx = engine();
+    if (!ctx) {
+      document.documentElement.dataset.audio = "unavailable";
+      return;
+    }
+    if (ctx.state === "running") {
+      disarm();
+      beginAudio();
+      return;
+    }
+    arm();
+    Promise.resolve(ctx.resume())
+      .then(() => {
+        if (!soundOn) return;
+        if (ctx.state === "running") {
+          disarm();
+          beginAudio();
+        }
+      })
+      .catch(() => undefined);
+  }
+
   function setSound(on) {
     soundOn = on;
     soundBtn.setAttribute("aria-pressed", String(on));
     soundBtn.dataset.muted = String(!on);
-    soundLabel.textContent = on ? "Sound on" : "Start sound";
+    soundLabel.textContent = on ? "Sound on" : "Sound off";
+    soundBtn.setAttribute("aria-label", on ? "Sound on" : "Sound off");
     if (on) {
-      const ctx = engine();
-      if (ctx) {
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(1, ctx.currentTime);
-      }
-      if (stingPlayed) startBg();
-      else playSting();
+      tryStart();
     } else {
+      disarm();
       silence();
+      document.documentElement.dataset.audio = "off";
     }
   }
 
   document.documentElement.dataset.bgm = "off";
+  document.documentElement.dataset.audio = "idle";
   soundBtn.addEventListener("click", () => setSound(!soundOn));
+  setSound(true);
 
   document.addEventListener("visibilitychange", () => {
     if (!audio || !soundOn) return;
     if (document.hidden) void audio.suspend();
     else void audio.resume();
   });
-
-  /* ------------------------------------------------------------ star count */
-
-  const repoLink = $("repo-link");
-  const repoStars = $("repo-stars");
-  const repoCount = $("repo-count");
-  const REPO = "heyyovico/rage-translator";
-  const COUNT_KEY = "rt:stars:v1";
-  const COUNT_TTL = 10 * 60 * 1000;
-
-  function showStars(count) {
-    if (!Number.isFinite(count) || count < 0) return;
-    const rounded = Math.floor(count);
-    repoCount.textContent = rounded >= 10000 ? `${Math.round(rounded / 100) / 10}k` : String(rounded);
-    repoCount.title = `${rounded} star${rounded === 1 ? "" : "s"}`;
-    repoStars.hidden = false;
-    repoLink.setAttribute("aria-label", `Rage Translator on GitHub, ${rounded} star${rounded === 1 ? "" : "s"}`);
-    repoLink.dataset.stars = String(rounded);
-  }
-
-  function cachedStars() {
-    try {
-      const raw = localStorage.getItem(COUNT_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.count !== "number" || typeof parsed.at !== "number") return null;
-      if (Date.now() - parsed.at > COUNT_TTL) return null;
-      return parsed.count;
-    } catch {
-      return null;
-    }
-  }
-
-  async function loadStars() {
-    const cached = cachedStars();
-    if (cached !== null) {
-      showStars(cached);
-      return;
-    }
-    try {
-      const response = await fetch(`https://api.github.com/repos/${REPO}`, {
-        headers: { accept: "application/vnd.github+json" },
-      });
-      if (!response.ok) return;
-      const data = await response.json();
-      if (typeof data?.stargazers_count !== "number") return;
-      showStars(data.stargazers_count);
-      try {
-        localStorage.setItem(COUNT_KEY, JSON.stringify({ count: data.stargazers_count, at: Date.now() }));
-      } catch {
-        /* private mode: the count just is not cached */
-      }
-    } catch {
-      /* offline or rate limited: the mark stays, the count stays hidden */
-    }
-  }
-
-  loadStars();
 
   /* --------------------------------------------------------------- keyboard */
 
@@ -403,13 +557,14 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
     event.preventDefault();
-    cycle(1);
+    advance();
   });
 
   /* ----------------------------------------------------------------- panels */
 
   function openPanel(panel, opener) {
     lastOpener = opener ?? document.activeElement;
+    setPaused(true);
     if (typeof panel.showModal === "function") panel.showModal();
     else panel.setAttribute("open", "");
     const focusable = panel.querySelector("input, .dict-item, .btn, button");
@@ -423,6 +578,7 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
 
   [skillPanel, dictPanel].forEach((panel) => {
     panel.addEventListener("close", () => {
+      if (!anyPanelOpen()) setPaused(false);
       if (lastOpener && document.contains(lastOpener)) lastOpener.focus({ preventScroll: true });
       if (location.hash === "#skill" || location.hash === "#dictionary") {
         history.replaceState(null, "", location.pathname + location.search);
@@ -436,17 +592,25 @@ import { renderBgLoop, renderSting, SAMPLE_RATE } from "./audio.js";
     });
   });
 
-  openSkill.addEventListener("click", () => openPanel(skillPanel, openSkill));
-  openDict.addEventListener("click", () => {
-    openPanel(dictPanel, openDict);
-    ensureDictionary();
+  heroInstall.addEventListener("click", () => openPanel(skillPanel, heroInstall));
+  heroHow.addEventListener("click", (event) => {
+    const target = document.getElementById("how-to-play");
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+    target.focus?.({ preventScroll: true });
   });
+  const openDictionary = (opener) => {
+    openPanel(dictPanel, opener);
+    ensureDictionary();
+  };
+  openDict.addEventListener("click", () => openDictionary(openDict));
+  howtoDict?.addEventListener("click", () => openDictionary(howtoDict));
 
   function routeHash() {
-    if (location.hash === "#skill") openPanel(skillPanel, openSkill);
+    if (location.hash === "#skill") openPanel(skillPanel, heroInstall);
     else if (location.hash === "#dictionary") {
-      openPanel(dictPanel, openDict);
-      ensureDictionary();
+      openDictionary(openDict);
     }
   }
 

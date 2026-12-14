@@ -79,7 +79,7 @@ Ask a question only when two readings mean materially different work, or when th
 
 ## Phrase dictionary
 
-Read the phrase, not the vibe. Each row is a dial, a scope limit, or an acceptance gate.
+Read the phrase, not the vibe. Each row is a dial, a scope limit, an acceptance gate, or a verdict that still has to become a concrete dimension.
 
 | Phrase | Read it as |
 | --- | --- |
@@ -117,11 +117,47 @@ Read the phrase, not the vibe. Each row is a dial, a scope limit, or an acceptan
 | `you pick` | Still no decision: name the default and tradeoff, wait for a yes. |
 | `not just a circle` | Quality bar, not a spec: silhouette, materials, detail, or ask. |
 | `ship it` | Execute the agreed plan end to end and report; no new scope. |
+| `looks ugly af` | Visual rejection, no dimension: ask which of alignment, type, spacing, or contrast reads worst; format-only, no behaviour. |
+| `make it better` | A comparison with no baseline: fix the axis (look, flow, code, speed) and its baseline, improve that axis only. |
+| `feels off` | Unnamed friction in timing, weight, or response: observe it, name candidate causes with a check each. |
+| `this ain't it` | Rejects the direction, not a detail: offer revert versus re-approach, and change nothing until the fork is chosen. |
+| `it's mid` | Not broken, just unremarkable: name what is flat and lift one dimension noticeably; add no features. |
+| `make it pop` | Emphasis for the named element only: choose one dimension (contrast, size, colour, motion), before and after. |
+| `make it cleaner` | Visual polish only: unify alignment, spacing, and type, cut competing emphasis, keep the layout logic. |
+| `make it modern` | A datedness verdict: get a reference or name the dated cues (type, spacing, radii, motion), change those only. |
+| `looks cheap` | Name the cheap tells (default font, stock icon, template gradient, odd spacing) and replace them with project assets. |
+| `too cluttered` | Density, not size: rank elements by use, remove or defer the low-value ones, group the rest, keep reachability. |
+| `same vibe` | Match a named reference: reuse its tokens (type, colour, spacing, radius, motion); ask which wins if they differ. |
+| `make it smoother` | Motion and timing: measure the named transition, fix easing or frame pacing, add no decorative animation. |
+| `slop` | Verdict that it reads machine-made: name the generic tells and replace them with project-specific choices. |
+| `make it look like real life` | Realism bar: name two or three cues (scale, light, materials, motion) and change only those. |
+| `fix it` | No defect named: reproduce first, state the cause as a hypothesis with a check, then fix that. |
+| `not like that` | Rejects the result, not the brief: ask which part is wrong and what stays, then change only that part. |
+| `try again` | One retry with a stated variation; keep the previous attempt and stop after the second miss to ask. |
+| `why is it like this` | A question, not a change: explain the mechanism with evidence, change nothing, name undecided behaviour. |
+| `it worked before` | Regression with a known good point: bisect to the change, confirm it, fix that cause, no rewrite. |
+| `it's cooked` | Failure verdict, opposite of overcooked: name what broke, propose a restart, delete nothing yet. |
+| `do it properly` | Below an unstated standard: name what was skipped (errors, states, validation, tests), redo that to a stated bar. |
+| `don't break anything` | No-regression gate: record green before, rerun the same checks after, name anything unverified. |
+| `actually test it` | Run the real user path, including one failure case, and paste output; compiling is not testing. |
+| `you know what I mean` | Assumed shared context: state the obvious reading in one line, name the reading you rejected. |
+| `one prompt` | Whole task in one pass, no clarifying round-trip; irreversible or paid steps still stop. |
+| `don't waste tokens` | Effort budget, not a quality cut: no repeated searching or speculative scope; keep the checks. |
+| `chill on the instances` | Stop new workers or sandboxes, reuse what runs, report current spend; no new environments. |
+| `start small and expand` | Scope ladder: smallest working slice, verified, then grow only on the user's word. |
+| `forget everything` | Context reset from this instruction only; files and commits stay, nothing is reverted. |
+| `stop asking questions` | Proceed on the obvious reading and state the assumptions; irreversible ambiguity still stops. |
+| `no fluff` | Result first, no preamble or restating; verification stays, the prose goes. |
+| `keep it simple` | Smallest design that meets the ask; no abstraction for a caller that does not exist. |
+| `cut the bloat` | List unused deps, dead flags, or duplicate config with evidence; remove locally, tests green, shared APIs or lockfiles need approval. |
+| `I'm a dev now` | Persona hype, names no work: adds no scope, keep the current task. |
+| `why is it taking so long` | Status request: what is done, what blocks, honest estimate; do not cut checks. |
 
 Two confusions worth naming:
 
 - **Effort is not scope.** `swarm it`, `go hard`, `zerg it`, and `megacook` change how the work is done. If the prompt names no work, ask what the work is.
 - **A correction is not a request for more.** `it's overcooked`, `put it back`, `not just a circle`, and `this is bad` almost never mean "add more".
+- **A verdict is not a dimension.** `looks ugly af`, `feels off`, `it's mid`, and `make it better` name a judgement, not a target: pick one axis or ask once, then change only that.
 
 ## Interpretation versus source
 
