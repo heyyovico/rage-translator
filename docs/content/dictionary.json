@@ -1,0 +1,419 @@
+[
+  {
+    "phrase": "make no mistakes",
+    "meaning": "An acceptance gate, not a task: say what must keep working, run checks proportional to the risk, and report what you did not verify. It does not demand formal proofs, and alone it names no work.",
+    "example": "add a save/load round-trip and make no mistakes",
+    "translation": "Task: save, quit, load restores inventory, position, and quest flags. Before reporting done: run the build and the relevant tests, plus one manual save and load, and list anything you did not verify. Checks stay proportional to the change; no formal proof is required."
+  },
+  {
+    "phrase": "don't overcook it",
+    "meaning": "Scope limit: build only the named items. No extra features, no polish, no refactor.",
+    "example": "add the jump button but don't overcook it",
+    "translation": "Deliver the jump button only. Out of scope: animation polish, tuning, extra moves, refactors. Stop when the jump works."
+  },
+  {
+    "phrase": "swarm it",
+    "meaning": "Split the work into independent workstreams with non-overlapping files and run them in parallel. If the work is not actually parallelizable, say so and do it serially.",
+    "example": "add the shop and the inventory, swarm it",
+    "translation": "Two workstreams: shop UI and pricing; inventory model and persistence. Disjoint files, run in parallel, merge after both pass. The shared save schema goes first, serially."
+  },
+  {
+    "phrase": "swarm it harder",
+    "meaning": "Raise parallelism and effort on the same scope. It does not add features.",
+    "example": "the maps still look flat, swarm it harder",
+    "translation": "Same scope (map look), more parallel passes: terrain, lighting, props. No new systems. Report once all three passes are in."
+  },
+  {
+    "phrase": "zerg it",
+    "meaning": "Escalate effort and parallelism on this one step. It is a dial, not a literal worker count, and it never increases the budget you were given.",
+    "example": "the boss fight feels bad, zerg it",
+    "translation": "Raise concurrency and effort on this step within the budget already allowed: a few parallel attempts at the boss encounter, keep the best, and say how many workers you actually ran. Scope and time box unchanged.",
+    "source": "https://www.youtube.com/watch?v=sK_0avt6bOQ&t=822s"
+  },
+  {
+    "phrase": "let it cook",
+    "meaning": "Work without interruptions: no status updates and no questions unless blocked, then one report at the end.",
+    "example": "let it cook on the crafting UI",
+    "translation": "Proceed autonomously on the crafting UI. No intermediate questions or reports; one summary when it is done, with what you verified."
+  },
+  {
+    "phrase": "lock in",
+    "meaning": "Commit to the current plan and finish it. Commitment, not a new task.",
+    "example": "ok lock in, finish the tutorial flow",
+    "translation": "Finish the agreed tutorial flow in this turn. No new scope and no redesign; report done with evidence."
+  },
+  {
+    "phrase": "go hard",
+    "meaning": "Raise effort on the current scope, thoroughness and quality, without adding features.",
+    "example": "go hard on the netcode",
+    "translation": "Spend effort on the existing netcode: cover edge cases, add tests, profile it. Same scope, higher quality bar."
+  },
+  {
+    "phrase": "you're fired",
+    "meaning": "Stop the current attempt and restart that workstream with a different approach. It is not a request to delete code or people.",
+    "example": "the UI pass is a mess, you're fired, start it over",
+    "translation": "Stop the current UI attempt, keep its files, and redo that workstream with a different approach. Unrelated work untouched; state the new approach before rebuilding."
+  },
+  {
+    "phrase": "pause it",
+    "meaning": "Stop making changes now and report state. Nothing new starts.",
+    "example": "pause it, I want to look first",
+    "translation": "Halt changes immediately. Report what is finished, what is half-done, and what you would do next. Change nothing until told."
+  },
+  {
+    "phrase": "show proof",
+    "meaning": "Evidence before claims: build output, test results, a screenshot, or a diff, whichever shows it works.",
+    "example": "show proof the leaderboard saves",
+    "translation": "Produce evidence for leaderboard persistence: run the save and reload path and paste the actual output or a screenshot. No should-work claims."
+  },
+  {
+    "phrase": "I don't care about the tokens",
+    "meaning": "Cost is not the concern for this task, so do not skimp on checks. It is not approval to spend more: stay inside the budget and limits already granted.",
+    "example": "refactor the save system properly, I don't care about the tokens",
+    "translation": "Cost is a low priority for this refactor, so finish it thoroughly within the existing budget. No paid services and no extra spend without approval; scope is the save system only."
+  },
+  {
+    "phrase": "swarm less",
+    "meaning": "Lower concurrency on this work: fewer parallel workers, same scope.",
+    "example": "this merge is getting messy, swarm less",
+    "translation": "Reduce concurrency to one or two workers on this change. Keep the scope; serialise edits to shared files."
+  },
+  {
+    "phrase": "for now",
+    "meaning": "Do the named part now. The rest is deferred and must be listed as out of scope, not silently half-built.",
+    "example": "just the map for now",
+    "translation": "Build the map only. Deferred: everything else discussed. List the deferred items as out of scope so they are not partially implemented."
+  },
+  {
+    "phrase": "megacook",
+    "meaning": "Generate several complete candidate versions in parallel, compare them on a stated criterion, and present the winner. It does not authorise deleting anything: the losing candidates stay where they are until the user confirms removal.",
+    "example": "megacook three takes on the main menu",
+    "translation": "Three complete menu candidates in parallel from the same inputs. Judge by readability at 1080p, load time, and one clear primary action. Present the winner and the comparison; leave the other two in place for the user to confirm before deleting.",
+    "source": "https://x.com/poteto/status/2131783153215766591"
+  },
+  {
+    "phrase": "be empirical",
+    "meaning": "Run it and show what happened before concluding. No claims from reading code alone.",
+    "example": "be empirical about the frame drops in the city",
+    "translation": "Measure: capture frame times before and after any change, in the real build. Report the numbers and where they came from."
+  },
+  {
+    "phrase": "prove it or hand me a counterexample",
+    "meaning": "State the invariants you rely on and prove them, or produce a concrete input where they fail.",
+    "example": "the inventory can't duplicate items, prove it or hand me a counterexample",
+    "translation": "List the invariants behind no duplicates (add, remove, split, merge, load). For each one, provide a test that proves it or a concrete input that breaks it. No hand-waving."
+  },
+  {
+    "phrase": "delete half the codebase without breaking anything",
+    "meaning": "Aggressive subtraction under a behavioural invariant: remove code, keep tests and behaviour, and prove equivalence.",
+    "example": "this plugin layer is dead weight, delete half the codebase without breaking anything",
+    "translation": "Propose the subtraction list first: only what tests and call graphs prove unused, with the suite green and behaviour identical. Report lines and coverage, and delete only after the user confirms the list.",
+    "source": "https://x.com/poteto/status/2126754224843473374"
+  },
+  {
+    "phrase": "turn every bug into a property test",
+    "meaning": "Convert each fixed bug into a permanent regression test instead of a one-off patch.",
+    "example": "we keep breaking saves, turn every bug into a property test",
+    "translation": "For each known save bug, write a property or regression test that failed before the fix and passes now. Add them to CI and list the bugs covered."
+  },
+  {
+    "phrase": "make it 100x faster",
+    "meaning": "A performance target, not a literal multiplier: measure a baseline, state the target, keep behaviour the same.",
+    "example": "the shop list takes seconds to open, make it 100x faster",
+    "translation": "Measure the current load time, set a concrete target, optimise the hot path, and report before and after. Behaviour and visuals stay identical."
+  },
+  {
+    "phrase": "don't make it AI slop",
+    "meaning": "Reject generic, template-looking defaults and name the concrete qualities that would make the result feel designed.",
+    "example": "build the settings page, don't make it AI slop",
+    "translation": "No template hero, default gradient cards, or stock copy. Commit to layout, type scale, spacing, and states that match the existing product; ask one question if the visual direction is unstated."
+  },
+  {
+    "phrase": "design only",
+    "meaning": "Produce the design (layout, flow, spec, or mockup) and change no implementation. Stop for approval.",
+    "example": "design only: the new onboarding flow",
+    "translation": "Deliver the flow and screen spec as a document or mockup. Touch no app code. Stop and wait for approval before implementing."
+  },
+  {
+    "phrase": "launch tonight",
+    "meaning": "Time-box to the shippable path: cut scope to what works, skip refactors, and verify the release path.",
+    "example": "we launch tonight, the shop is half done",
+    "translation": "Ship the smallest working shop. List explicitly what is cut, freeze new scope, skip refactors, and verify install and launch from a clean state."
+  },
+  {
+    "phrase": "put it back",
+    "meaning": "Revert the named thing to how it was. If the referent is unnamed, ask which thing before touching anything.",
+    "example": "the sky is blown out, put it back",
+    "translation": "Restore the sky settings to the last known-good values. Change nothing else; if the previous values are not recoverable, ask before guessing."
+  },
+  {
+    "phrase": "it's overcooked",
+    "meaning": "Too much intensity, detail, or effects on the named thing: dial it back. It is a correction, not a request for more.",
+    "example": "it's overcooked, the hit particles are way too loud",
+    "translation": "Reduce hit-particle count, size, and duration. Keep the underlying mechanic; show one before-and-after comparison."
+  },
+  {
+    "phrase": "this is bad",
+    "meaning": "Names no defect. Do not guess and do not rewrite: ask what specifically is wrong.",
+    "example": "this is bad",
+    "translation": "Ask one question: what specifically is wrong, the behaviour, the look, performance, or the structure? Change nothing until answered."
+  },
+  {
+    "phrase": "it's still broken",
+    "meaning": "A symptom with no subject and no cause. It names no artifact, so it cannot start work: find out what is broken and whether it ever worked, and keep any suspected cause as a hypothesis to check.",
+    "example": "it's still broken, don't rewrite the whole thing",
+    "translation": "No referent yet: ask which thing is broken and what it did before. Do not diagnose or open the code until that is answered; keep any suspected cause as a hypothesis with a check."
+  },
+  {
+    "phrase": "scratch that",
+    "meaning": "Withdraw the previous instruction: make no changes from it and keep earlier work.",
+    "example": "scratch that, I don't want a shop",
+    "translation": "Cancel the shop instruction. Keep work from before it and undo anything already started for it. Ask before removing anything shared."
+  },
+  {
+    "phrase": "don't touch it",
+    "meaning": "A hard boundary around the named area: no edits, no refactors, no reformatting.",
+    "example": "fix the health bar but don't touch it, combat is off limits",
+    "translation": "Edit only the health bar. Combat files are read-only: no fixes, renames, or formatting even if you spot bugs. Report those instead."
+  },
+  {
+    "phrase": "just make it work",
+    "meaning": "Function over polish, still verified: get the behaviour working with the smallest correct change.",
+    "example": "the car won't drive, just make it work",
+    "translation": "Get the car driving with the smallest correct change. No polish and no refactor. Verify by actually driving it and report what you saw."
+  },
+  {
+    "phrase": "make it nicer",
+    "meaning": "A quality bar with no target: it needs one concrete quality dimension before work starts.",
+    "example": "the main menu looks flat, make it nicer",
+    "translation": "Ask one question with options: hierarchy, contrast, motion, or asset quality? Act on the answer; do not restyle everything at once."
+  },
+  {
+    "phrase": "you pick",
+    "meaning": "A non-answer while a question is still open: it does not choose the risky or visible option on the user's behalf.",
+    "example": "which art style? you pick",
+    "translation": "Do not choose and proceed. Name the default you would pick and its tradeoff, then wait for a yes. Only if the choice is cheap and reversible, state the assumption and continue."
+  },
+  {
+    "phrase": "not just a circle",
+    "meaning": "A quality bar, not a spec: the result must not read as a placeholder primitive, and the concrete look has to be named.",
+    "example": "make the island a nice little island, not just a circle",
+    "translation": "Produce a shape with silhouette, materials, and detail, not a scaled primitive. Restate those concretely first and ask if the look is unstated."
+  },
+  {
+    "phrase": "ship it",
+    "meaning": "Execute the agreed plan end to end and report. Nothing new gets added mid-flight.",
+    "example": "ok ship it",
+    "translation": "Implement the last agreed plan completely, run the checks, and report. No new scope, no redesign, and no follow-up questions unless blocked."
+  },
+  {
+    "phrase": "looks ugly af",
+    "meaning": "A visual rejection with no dimension named. It says the look is wrong, not why, so one concrete visual axis has to be picked before anything is restyled.",
+    "example": "the settings card looks ugly af, the fields are all over the place",
+    "translation": "Treat it as a visual-only defect: no behaviour changes. Name the two or three things most likely at fault (alignment, type scale, spacing, contrast) and ask which one reads worst, or fix the single most obvious one and show before and after."
+  },
+  {
+    "phrase": "make it better",
+    "meaning": "A comparison with no baseline: better than what, measured on which axis? It can mean looks, flow, code, or speed, so the axis has to be fixed before work starts.",
+    "example": "the loading screen works, make it better",
+    "translation": "Ask one question with concrete axes (visual polish, copy, load time, code structure) and the current baseline for the one chosen. Then improve that axis only and report the before and after. Do not guess the axis and overhaul everything."
+  },
+  {
+    "phrase": "feels off",
+    "meaning": "Unnamed friction in how something moves or responds. It is a felt symptom, not a diagnosis, and it usually lives in timing, weight, or contrast rather than in a bug.",
+    "example": "the jump feels off since the animation change",
+    "translation": "Reproduce the interaction and describe what you observe — timing, acceleration, camera, sound — then name two or three candidate causes and one measurement for each. Change nothing until a candidate is confirmed."
+  },
+  {
+    "phrase": "this ain't it",
+    "meaning": "Rejection of the whole current direction, not a request to tweak it. The next step is a fork: restore the previous state or re-approach, and that choice is the user's.",
+    "example": "the new toolbar icons, this ain't it",
+    "translation": "Stop iterating on the current direction and state what was done. Ask one question: revert to the previous version, or keep it aside and try a different direction? Change nothing until answered; make the revert one step away."
+  },
+  {
+    "phrase": "it's mid",
+    "meaning": "A lukewarm verdict: nothing is broken, but nothing stands out. It asks for a noticeable lift on one dimension, not new features.",
+    "example": "the whole onboarding flow, it's mid",
+    "translation": "Name what reads as flat — pace, hierarchy, copy, motion — pick the single highest-leverage lift, and push that one dimension clearly. No new features and no new screens; show a before and after."
+  },
+  {
+    "phrase": "make it pop",
+    "meaning": "An emphasis request with no dimension named: the named element should stand out from its surroundings. Which dimension is still a choice.",
+    "example": "the buy button blends in, make it pop",
+    "translation": "Pick one emphasis dimension — contrast, size, colour, or motion — and apply it to the named element only. Show before and after screenshots; do not brighten or animate the whole screen."
+  },
+  {
+    "phrase": "make it cleaner",
+    "meaning": "A polish request about visual noise in an interface: uneven alignment, mixed type, competing borders. It is presentation, not a rewrite of the flow.",
+    "example": "the dashboard has good data, make it cleaner",
+    "translation": "Standardise alignment, spacing, and type scale on the screen named, reduce borders and competing emphasis, and change no layout logic or behaviour. Verify every control still works and show before and after."
+  },
+  {
+    "phrase": "make it modern",
+    "meaning": "A datedness verdict with no reference named. The concrete cues — type, spacing, radii, colour, motion — or an example screen have to be picked first.",
+    "example": "the landing page is fine, make it modern",
+    "translation": "Ask for a reference or name the dated cues you can see (default type, cramped spacing, heavy borders, dead space). Change those cues consistently with the existing design system; do not swap the whole aesthetic or reach for a trend of the week."
+  },
+  {
+    "phrase": "looks cheap",
+    "meaning": "The output reads as low-effort because of specific tells — default fonts, stock icons, template gradients, inconsistent spacing — not because of the idea.",
+    "example": "the pricing card looks cheap next to the rest",
+    "translation": "Name the concrete cheap tells present and replace them with the project's own assets and scale. Keep the content and layout; show the specific swaps made and anything you could not source."
+  },
+  {
+    "phrase": "too cluttered",
+    "meaning": "A density problem: too many elements compete for the same attention. The fix is to remove, group, or defer, not to shrink everything.",
+    "example": "the enemy HUD is too cluttered",
+    "translation": "List what the screen shows and rank it by how often it is needed. Remove or defer the low-value items, group the rest, and verify nothing important becomes unreachable. Scope: the named screen only."
+  },
+  {
+    "phrase": "same vibe",
+    "meaning": "Match an existing reference rather than invent a direction: the new thing should feel like it belongs with the one named.",
+    "example": "build the help panel, same vibe as the settings page",
+    "translation": "Read the reference's tokens — type, colour, spacing, corner radius, motion — and reuse them instead of approximating. If more than one reference exists and they disagree, ask which one wins; then show the two side by side."
+  },
+  {
+    "phrase": "make it smoother",
+    "meaning": "A motion and timing request: transitions, easing, or frame pacing should feel less abrupt. It is not a request to add animation everywhere.",
+    "example": "opening the map stutters, make it smoother",
+    "translation": "Identify the specific transition or path and measure it first (frame times or duration). Fix the cause — easing, layout thrash, asset loading — and verify in motion at normal speed. Add no decorative animation to other screens."
+  },
+  {
+    "phrase": "slop",
+    "meaning": "A verdict that the output looks machine-generated: template layout, generic copy, default gradients. It is the verdict form of the existing no-slop instruction, so the tells still have to be named.",
+    "example": "this landing page is slop, the hero is a stock gradient",
+    "translation": "List the specific generic tells in the artifact and replace them with choices grounded in this project — real copy, deliberate layout, own assets. Do not restyle untouched screens; report what was replaced."
+  },
+  {
+    "phrase": "make it look like real life",
+    "meaning": "A realism bar on the look, not a mandate for photorealism everywhere. The cues that sell realism have to be named: scale, light, materials, small motion.",
+    "example": "the alley scene is stylised, make it look like real life",
+    "translation": "Pick the two or three cues that sell this scene — believable scale, light direction and bounce, worn materials, small idle motion — and change only those. Keep framing and layout. Show a screenshot of each change."
+  },
+  {
+    "phrase": "fix it",
+    "meaning": "No defect and often no artifact named. There is nothing to fix until the failure is seen, so this cannot start with an edit.",
+    "example": "the export is broken, fix it",
+    "translation": "Reproduce the failure first and show what you actually observed. Then state the cause as a hypothesis with the check that confirms it, and fix that. Do not rewrite the area or guess at a patch before the symptom is reproduced."
+  },
+  {
+    "phrase": "not like that",
+    "meaning": "Rejects the current output without saying what to keep or change. It is a correction to the result, not to the instruction.",
+    "example": "the alerts pop up bottom right, not like that",
+    "translation": "State plainly what you did, then ask which part is wrong and which part should stay. Change only the rejected part once answered; keep the rest exactly as it is."
+  },
+  {
+    "phrase": "try again",
+    "meaning": "Redo the last attempt once with a real variation, not the identical output again. It is one retry, not an open-ended loop.",
+    "example": "the icon set came out samey, try again",
+    "translation": "Regenerate once and state what you will vary (composition, palette, structure) before doing it. Keep the same scope and the previous attempt for comparison. If the second result still misses, stop and ask rather than looping."
+  },
+  {
+    "phrase": "why is it like this",
+    "meaning": "A question about the current state, not an instruction to change it. It wants the mechanism, and the answer may be that this was never decided.",
+    "example": "the score resets on reload, why is it like this",
+    "translation": "Explain the cause with evidence: where the value is initialised, what writes it, when. Change nothing. If the behaviour was never chosen, say so and offer the options before any fix."
+  },
+  {
+    "phrase": "it worked before",
+    "meaning": "A regression with a known good state: something changed and broke it. It still names no cause, so the cause stays a hypothesis to locate.",
+    "example": "it worked before, now the save button does nothing",
+    "translation": "Find the last known-good point and diff or bisect from there, naming the change that touched this path. Confirm the regression with one run before editing, then fix that cause instead of rewriting the area."
+  },
+  {
+    "phrase": "it's cooked",
+    "meaning": "A failure verdict on the current attempt: another small tweak will not save it. This is the opposite of overcooked, which means too much, not too little.",
+    "example": "it's cooked after that refactor, the spawn system drops enemies nowhere",
+    "translation": "Name what broke and why the current approach fails, with the failing case. Propose a restart plan for the named system and wait for approval; delete nothing and rewrite nothing before that. Unrelated systems stay untouched."
+  },
+  {
+    "phrase": "do it properly",
+    "meaning": "Says the current result is below standard without saying which standard. The gap has to be named — edge cases, error paths, polish, tests — before redoing it.",
+    "example": "the settings save works, now do it properly",
+    "translation": "Name what was skipped: unhandled errors, missing states, no validation, no tests. Ask which of those matters, then redo only that part to a stated bar and show the evidence. Do not expand scope into other screens."
+  },
+  {
+    "phrase": "don't break anything",
+    "meaning": "A no-regression requirement: existing behaviour and tests must stay green. It constrains the change and does not forbid making it.",
+    "example": "add the discount field to checkout, don't break anything",
+    "translation": "Record the current test and build state before editing, make the change, then rerun the same checks plus the path you touched. Report before and after, and name any check you could not run."
+  },
+  {
+    "phrase": "actually test it",
+    "meaning": "A done-gate about the kind of evidence: exercise the real user-facing path, not just a type check or a unit test that bypasses it. It does not mean test everything.",
+    "example": "you said it compiles, actually test it",
+    "translation": "Run the built app and perform the flow the change touches, including one failure case. Paste the actual output or a screenshot. A passing type check is not the test."
+  },
+  {
+    "phrase": "you know what I mean",
+    "meaning": "Assumes shared context that was never written down. It means proceed on the obvious reading, not that every reading is equally acceptable.",
+    "example": "make the camera follow the car, you know what I mean",
+    "translation": "State your reading in one line and proceed on it. Name the one alternative reading you rejected and why. Ask only if the two readings would produce materially different work."
+  },
+  {
+    "phrase": "one prompt",
+    "meaning": "Do the whole named thing in a single pass, without a round of clarifying questions or staged plan approvals. Irreversible or spend-bearing steps still stop for approval.",
+    "example": "build the settings menu end to end, one prompt",
+    "translation": "Deliver the settings menu in one pass: state the reading you are acting on, build it, verify it, and report at the end. No mid-way questions unless an irreversible or paid step appears."
+  },
+  {
+    "phrase": "don't waste tokens",
+    "meaning": "A budget instruction on effort, not on quality: cut redundant searching, repeated reads, and speculative scope. It never means skip verification.",
+    "example": "rename the field and update call sites, don't waste tokens",
+    "translation": "Do the rename with the minimum work: one call-site scan, one edit pass, then a type check. No exploratory refactors and no walkthrough of every file touched."
+  },
+  {
+    "phrase": "chill on the instances",
+    "meaning": "A compute and spend instruction: stop spinning up new workers, sandboxes, or environments, and let what is already running finish.",
+    "example": "we're on three sandboxes, chill on the instances",
+    "translation": "Stop creating new instances and reuse the one already running. Run the remaining work serially or with the workers already up, and report what is running and what it already cost. This never lowers an existing budget on its own; it just stops the growth."
+  },
+  {
+    "phrase": "start small and expand",
+    "meaning": "A scope ladder: build the smallest working slice, verify it, then grow on the user's word. It is the opposite of attempting the whole thing blind.",
+    "example": "add multiplayer, but start small and expand",
+    "translation": "Ship the smallest end-to-end slice first — two clients in one match with movement only — and verify it. List the next expansions as follow-ups and wait before starting them."
+  },
+  {
+    "phrase": "forget everything",
+    "meaning": "Reset the working context or plan and start from the current instruction alone. This is a context reset, not a revert: files and committed work stay.",
+    "example": "forget everything we discussed, the quest system goes in the dungeon folder",
+    "translation": "Drop earlier plans and assumptions for the quest system and rebuild the brief from this instruction only. Keep existing files and commits; confirm anything that might belong to the old plan before removing it."
+  },
+  {
+    "phrase": "stop asking questions",
+    "meaning": "Proceed on the most reasonable reading without new clarifying questions, and state the assumptions you took. Genuine ambiguity about irreversible or high-cost work still stops for an answer.",
+    "example": "stop asking questions and just add the pause menu",
+    "translation": "Take the obvious pause-menu reading and build it. Put the assumptions in one line and list them as changeable. Still ask before anything irreversible or spend-bearing."
+  },
+  {
+    "phrase": "no fluff",
+    "meaning": "An output-shape request: result first, no preamble, no restating the question, no filler. It does not mean less verification.",
+    "example": "no fluff, what's the deploy command",
+    "translation": "Answer with the command and one line of caveat. No opening summary and no restatement of the question. Keep any check you ran to a single line."
+  },
+  {
+    "phrase": "keep it simple",
+    "meaning": "Choose the smallest design that meets the ask: no abstraction, config, or extra layer for a second caller that does not exist yet.",
+    "example": "just show the score, keep it simple",
+    "translation": "Implement the score as one function and one element. Skip the state manager, options object, and plugin hook until a second use exists. Report what you deliberately left out."
+  },
+  {
+    "phrase": "cut the bloat",
+    "meaning": "Remove accumulated surface — unused dependencies, dead flags, duplicate config, verbose copy — without changing behaviour.",
+    "example": "this config file has forty flags nobody sets, cut the bloat",
+    "translation": "List what looks removable with evidence it is unused: no call sites, no reads, no tests referencing it. Remove it in one pass, keep behaviour identical, and run the tests. Anything that changes a published API or a shared lockfile comes back as a list for approval before it is removed."
+  },
+  {
+    "phrase": "I'm a dev now",
+    "meaning": "Hype or persona talk, not an instruction. It names no work, so it adds no scope and no task.",
+    "example": "shipped the leaderboard last night, I'm a dev now",
+    "translation": "No task here. Acknowledge in one line if a reply is expected, then continue the current work. Do not invent scope from the persona line."
+  },
+  {
+    "phrase": "why is it taking so long",
+    "meaning": "A status request, not a scope change or an order to go faster. Answer with the blocker and an honest estimate rather than cutting checks.",
+    "example": "why is it taking so long, the build was supposed to be quick",
+    "translation": "Give a one-line status: done, running, blocked, and a realistic estimate. Do not skip checks or claim progress you have not observed to make the wait look shorter."
+  }
+]
