@@ -144,7 +144,7 @@ export function buildSite(options = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
-  for (const file of ["index.html", "styles.css", "app.js"]) {
+  for (const file of ["index.html", "styles.css", "app.js", "audio.js"]) {
     cpSync(join(SITE_DIR, file), join(out, file));
   }
   cpSync(join(SITE_DIR, "assets"), join(out, "assets"), { recursive: true });

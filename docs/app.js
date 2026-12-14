@@ -1,3 +1,5 @@
+import { renderSting, SAMPLE_RATE } from "./audio.js";
+
 (() => {
   "use strict";
 
@@ -146,18 +148,57 @@
 
   /* ------------------------------------------------------------------ sound */
 
-  let audio = null;
-  let soundOn = false;
   const soundBtn = $("sound");
+  const soundLabel = $("sound-label");
+  let audio = null;
+  let master = null;
+  let soundOn = false;
+  let stingPlayed = false;
+  let lastClack = 0;
+  let stingBuffer = null;
+  const live = new Set();
 
   function engine() {
     if (!audio) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       audio = new Ctx();
+      master = audio.createGain();
+      master.gain.value = 1;
+      master.connect(audio.destination);
     }
     if (audio.state === "suspended") void audio.resume();
     return audio;
+  }
+
+  function track(node) {
+    live.add(node);
+    node.addEventListener("ended", () => live.delete(node), { once: true });
+  }
+
+  function playSting() {
+    const ctx = engine();
+    if (!ctx || stingPlayed) return;
+    stingPlayed = true;
+    soundBtn.dataset.sting = "played";
+
+    if (!stingBuffer) {
+      const samples = renderSting();
+      stingBuffer = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+      stingBuffer.copyToChannel(samples, 0);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = stingBuffer;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.62;
+    source.connect(gain).connect(master);
+    track(source);
+    source.start();
+
+    if (!reduceMotion.matches) {
+      document.getElementById("game").classList.add("waking");
+      setTimeout(() => document.getElementById("game").classList.remove("waking"), 1100);
+    }
   }
 
   function playClack() {
@@ -165,6 +206,8 @@
     const ctx = engine();
     if (!ctx) return;
     const now = ctx.currentTime;
+    if (now - lastClack < 0.06) return;
+    lastClack = now;
 
     const frames = Math.floor(ctx.sampleRate * 0.035);
     const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
@@ -182,7 +225,8 @@
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.22, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-    source.connect(band).connect(gain).connect(ctx.destination);
+    source.connect(band).connect(gain).connect(master);
+    track(source);
     source.start(now);
 
     const tone = ctx.createOscillator();
@@ -192,40 +236,102 @@
     tone.frequency.exponentialRampToValueAtTime(880, now + 0.06);
     toneGain.gain.setValueAtTime(0.035, now + 0.02);
     toneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    tone.connect(toneGain).connect(ctx.destination);
+    tone.connect(toneGain).connect(master);
     tone.start(now + 0.02);
     tone.stop(now + 0.12);
   }
 
-  function playChime() {
-    const ctx = engine();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    [660, 990].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.09 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.26);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now + i * 0.09);
-      osc.stop(now + i * 0.09 + 0.3);
-    });
+  function silence() {
+    if (!audio) return;
+    const now = audio.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(0, now, 0.004);
+    for (const node of live) {
+      try {
+        node.stop(now + 0.02);
+      } catch {
+        /* already stopped */
+      }
+    }
+    live.clear();
   }
 
   function setSound(on) {
     soundOn = on;
     soundBtn.setAttribute("aria-pressed", String(on));
-    soundBtn.querySelector(".tool-label").textContent = on ? "Sound on" : "Sound off";
+    soundBtn.dataset.muted = String(!on);
+    soundLabel.textContent = on ? "Sound on" : "Start sound";
     if (on) {
-      engine();
-      playChime();
+      const ctx = engine();
+      if (ctx) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(1, ctx.currentTime);
+      }
+      playSting();
+    } else {
+      silence();
     }
   }
 
   soundBtn.addEventListener("click", () => setSound(!soundOn));
+
+  /* ------------------------------------------------------------ star count */
+
+  const repoLink = $("repo-link");
+  const repoStars = $("repo-stars");
+  const repoCount = $("repo-count");
+  const REPO = "heyyovico/rage-translator";
+  const COUNT_KEY = "rt:stars:v1";
+  const COUNT_TTL = 10 * 60 * 1000;
+
+  function showStars(count) {
+    if (!Number.isFinite(count) || count < 0) return;
+    const rounded = Math.floor(count);
+    repoCount.textContent = rounded >= 10000 ? `${Math.round(rounded / 100) / 10}k` : String(rounded);
+    repoCount.title = `${rounded} star${rounded === 1 ? "" : "s"}`;
+    repoStars.hidden = false;
+    repoLink.setAttribute("aria-label", `Rage Translator on GitHub, ${rounded} star${rounded === 1 ? "" : "s"}`);
+    repoLink.dataset.stars = String(rounded);
+  }
+
+  function cachedStars() {
+    try {
+      const raw = localStorage.getItem(COUNT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.count !== "number" || typeof parsed.at !== "number") return null;
+      if (Date.now() - parsed.at > COUNT_TTL) return null;
+      return parsed.count;
+    } catch {
+      return null;
+    }
+  }
+
+  async function loadStars() {
+    const cached = cachedStars();
+    if (cached !== null) {
+      showStars(cached);
+      return;
+    }
+    try {
+      const response = await fetch(`https://api.github.com/repos/${REPO}`, {
+        headers: { accept: "application/vnd.github+json" },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (typeof data?.stargazers_count !== "number") return;
+      showStars(data.stargazers_count);
+      try {
+        localStorage.setItem(COUNT_KEY, JSON.stringify({ count: data.stargazers_count, at: Date.now() }));
+      } catch {
+        /* private mode: the count just is not cached */
+      }
+    } catch {
+      /* offline or rate limited: the mark stays, the count stays hidden */
+    }
+  }
+
+  loadStars();
 
   /* --------------------------------------------------------------- keyboard */
 

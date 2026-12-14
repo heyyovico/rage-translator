@@ -166,7 +166,22 @@ code {
 .sound .icon-on { display: none; }
 .sound[aria-pressed="true"] .icon-on { display: block; }
 .sound[aria-pressed="true"] .icon-off { display: none; }
-.tool.repo-link { font-size: 1.05cqw; letter-spacing: 0.01em; }
+.tool.repo-link { font-size: 1.02cqw; letter-spacing: 0.01em; gap: 0.45cqw; }
+.repo-link .octocat { width: 1.3cqw; height: 1.3cqw; fill: currentColor; stroke: none; }
+.repo-stars { display: inline-flex; align-items: center; gap: 0.22cqw; }
+.repo-stars .star { width: 1.05cqw; height: 1.05cqw; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.repo-stars[hidden] { display: none; }
+.repo-count { font-size: 0.95cqw; color: var(--cream-soft); font-variant-numeric: tabular-nums; }
+.repo-link:hover .repo-count { color: var(--cream); }
+
+.game.waking .screen-glow { animation: wake-glow 1050ms ease-out 1; }
+@keyframes wake-glow {
+  0% { opacity: 0.45; }
+  55% { opacity: 0.9; }
+  100% { opacity: 1; }
+}
+.game.waking .hearts { animation: wake-hearts 900ms steps(3, end) 1; }
+@keyframes wake-hearts { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2px); } 60% { transform: translateY(0); } }
 .tool-label { font-size: 0.82cqw; color: #a59db6; }
 .sound[aria-pressed="true"] .tool-label { color: var(--mint); }
 
@@ -629,8 +644,13 @@ code {
   .dict-list { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
   .dict-detail { max-height: none; }
   .panel { box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px var(--cream); }
-  .hud-tools { gap: 10px; }
-  .tool-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .hud-tools { gap: 12px; }
+  .tool-label { font-size: 10.5px; }
+  .tool.repo-link { font-size: 11px; gap: 4px; }
+  .repo-link .octocat { width: 13px; height: 13px; }
+  .repo-stars { gap: 3px; }
+  .repo-stars .star { width: 11px; height: 11px; }
+  .repo-count { font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
