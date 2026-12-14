@@ -8,11 +8,13 @@ Source for the static site published at `https://heyyovico.github.io/ai-translat
 - `README.md` — this file; it is not published.
 
 Published output lives in `docs/`, which is the GitHub Pages root. It is generated,
-never hand-edited:
+never hand-edited. The scripts use Node's standard library only, so there is
+nothing to install:
 
 ```bash
-npm run build:site    # regenerate docs/ from site/ + .agents/skills/rage-translate
-npm run check:docs    # fail if docs/ has drifted from those sources
+node scripts/build-site.mjs    # regenerate docs/ from site/ + .agents/skills/rage-translate
+node scripts/check-docs.mjs    # fail if docs/ has drifted from those sources
+node scripts/test-site.mjs     # build checks (content, relative paths, validation)
 ```
 
 `build-site.mjs` copies `SKILL.md` and `dictionary.json` out of
@@ -24,7 +26,7 @@ relative, which is what makes it work from the `/ai-translatorrr/` subpath.
 Preview locally from the same subpath:
 
 ```bash
-npm run build:site -- --out /tmp/site-preview
+node scripts/build-site.mjs --out /tmp/site-preview
 # serve /tmp/site-preview at /ai-translatorrr/
 ```
 

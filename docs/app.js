@@ -9,39 +9,33 @@
     {
       you: "it’s still broken. don’t rewrite the whole thing.",
       agent: "What still breaks, and what did you expect instead?",
-      note: "Two readings, so: exactly one question.",
       kind: "question",
     },
     {
       you: "make no mistakes on the save system.",
       agent: "Which saves have to keep working after a reload, and which case would you test first?",
-      note: "A closer is not a spec, so it asks for the check.",
       kind: "question",
     },
     {
       you: "fix the duplicate loot bug. don’t touch the HUD.",
       agent:
         "Scope: the loot pickup path only. Done when picking the same item twice adds one to the count and the HUD renders unchanged. Run the existing loot tests before you report back.",
-      note: "Task is known, so: a brief with a check.",
       kind: "brief",
     },
     {
       you: "ship the settings screen. don’t make it AI slop.",
       agent: "Which screen is this replacing, and what should it look like instead?",
-      note: "“Not slop” needs a target, so it asks before drawing.",
       kind: "question",
     },
     {
       you: "let it cook.",
       agent: "What are we shipping, and how would I know it’s done?",
-      note: "No task in the sentence, so it asks for one.",
       kind: "question",
     },
     {
       you: "zerg the menu polish. make it simple, don’t overcook it.",
       agent:
         "Split the two dials: scope stays one menu, effort goes to parallel passes. Done when spacing holds at 390px and 1440px. Keep the winning pass, delete the rest.",
-      note: "Task and dials known, so: a brief.",
       kind: "brief",
     },
   ];
@@ -52,7 +46,6 @@
   const dialogue = $("dialogue");
   const youText = $("you-text");
   const agentText = $("agent-text");
-  const lineNote = $("line-note");
   const hearts = [...document.querySelectorAll(".heart")];
   const meterTicks = [...document.querySelectorAll("#meter i")];
   const heartsStatus = $("hearts-status");
@@ -95,7 +88,6 @@
     const example = EXAMPLES[index];
     youText.textContent = example.you;
     agentText.textContent = example.agent;
-    lineNote.textContent = example.note;
 
     meterTicks.forEach((tick, i) => {
       const filled = Math.round(((index + 1) / EXAMPLES.length) * meterTicks.length);
@@ -226,8 +218,6 @@
   function setSound(on) {
     soundOn = on;
     soundBtn.setAttribute("aria-pressed", String(on));
-    soundBtn.querySelector(".icon-on").hidden = !on;
-    soundBtn.querySelector(".icon-off").hidden = on;
     soundBtn.querySelector(".tool-label").textContent = on ? "Sound on" : "Sound off";
     if (on) {
       engine();
@@ -286,12 +276,6 @@
     ensureDictionary();
   });
 
-  const installLink = $("install-steps-link");
-  installLink.addEventListener("click", (event) => {
-    event.preventDefault();
-    openPanel(skillPanel, installLink);
-  });
-
   function routeHash() {
     if (location.hash === "#skill") openPanel(skillPanel, openSkill);
     else if (location.hash === "#dictionary") {
@@ -299,8 +283,6 @@
       ensureDictionary();
     }
   }
-  routeHash();
-  window.addEventListener("hashchange", routeHash);
 
   /* -------------------------------------------------------------- clipboard */
 
@@ -330,29 +312,12 @@
     }
   }
 
-  $("copy-path").addEventListener("click", async (event) => {
-    const btn = event.currentTarget;
-    const ok = await copyText(btn.dataset.copy);
-    flash($("copy-flash"), ok ? "COPIED" : "COPY FAILED");
-  });
-
-  const INSTALL_STEPS = [
-    "rage-translate — install",
-    "",
-    "1. Save SKILL.md as .agents/skills/rage-translate/SKILL.md in your project.",
-    "2. Open a fresh session so the skill loads.",
-    "3. Type /rage-translate (or $rage-translate) and keep chatting.",
-    "",
-    "It keeps translating later requests in that conversation until you say",
-    "\"stop translating\" or start a new session.",
-    "",
-    "Download: " + new URL("downloads/rage-translate/SKILL.md", location.href).href,
-  ].join("\n");
-
-  $("copy-steps").addEventListener("click", async () => {
-    const ok = await copyText(INSTALL_STEPS);
-    flash($("skill-flash"), ok ? "COPIED" : "COPY FAILED");
-  });
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      const ok = await copyText(button.dataset.copy);
+      flash($(button.dataset.flash ?? "copy-flash"), ok ? "COPIED" : "COPY FAILED");
+    });
+  }
 
   /* ------------------------------------------------------------- dictionary */
 
@@ -483,6 +448,9 @@
       if (active) active.focus({ preventScroll: true });
     }
   });
+
+  routeHash();
+  window.addEventListener("hashchange", routeHash);
 
   async function ensureDictionary() {
     if (entries !== null) return;

@@ -47,8 +47,8 @@
         </div>
         <div class="hud-tools">
           <button class="tool sound" id="sound" type="button" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-off"><path d="M1 6h3l4-3v10L4 10H1z"/><path d="M10 6l4 4M14 6l-4 4"/></svg>
             <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-on"><path d="M1 6h3l4-3v10L4 10H1z"/><path d="M11 6a3 3 0 0 1 0 4M13 4a6 6 0 0 1 0 8"/></svg>
-            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-off" hidden><path d="M1 6h3l4-3v10L4 10H1z"/><path d="M10 6l4 4M14 6l-4 4"/></svg>
             <span class="tool-label">Sound off</span>
           </button>
           <a class="tool repo-link" href="https://github.com/heyyovico/ai-translatorrr">GitHub <span aria-hidden="true">↗</span></a>
@@ -64,7 +64,6 @@
       <div class="lines">
         <p class="line you"><span class="pixel-label tag tag-you">You</span><span class="line-text" id="you-text">it’s still broken. don’t rewrite the whole thing.</span></p>
         <p class="line agent"><span class="chev" aria-hidden="true">›</span><span class="pixel-label tag tag-agent">Agent</span><span class="line-text" id="agent-text">What still breaks, and what did you expect instead?</span></p>
-        <p class="line-note" id="line-note">Two readings, so: exactly one question.</p>
       </div>
       <span class="next-arrow" id="next-arrow" aria-hidden="true"></span>
       <span class="burst" id="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -98,10 +97,12 @@
       <h2 id="howto-title">Install the skill once.</h2>
       <p class="lede">One file. It answers in the conversation you start, and keeps answering until you say “stop translating” or open a new session.</p>
       <div class="install-bar">
-        <a class="btn btn-primary" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
-        <button class="btn btn-ghost" id="copy-path" type="button" data-copy=".agents/skills/rage-translate/SKILL.md">Copy file path</button>
-        <span class="install-note">or <a href="#panel-skill" id="install-steps-link">see every host</a></span>
-        <span class="copy-flash" id="copy-flash" role="status" aria-live="polite"></span>
+        <p class="install-cmd"><code>npx skills add heyyovico/ai-translatorrr --skill rage-translate</code></p>
+        <div class="install-actions">
+          <button class="btn btn-primary" type="button" data-copy="npx skills add heyyovico/ai-translatorrr --skill rage-translate" data-flash="copy-flash">Copy command</button>
+          <a class="btn btn-ghost" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
+          <span class="copy-flash" id="copy-flash" role="status" aria-live="polite"></span>
+        </div>
       </div>
     </div>
 
@@ -109,7 +110,7 @@
       <li class="step">
         <span class="step-num" aria-hidden="true">01</span>
         <h3>Open a new session.</h3>
-        <p>Drop the skill file at <code>.agents/<wbr>skills/<wbr>rage-translate/<wbr>SKILL.md</code>, then start a fresh chat. Skills load when a session starts.</p>
+        <p>Install it, commit and push, then open a fresh session. In Capy that means a new cloud thread on the branch.</p>
       </li>
       <li class="step">
         <span class="step-num" aria-hidden="true">02</span>
@@ -123,22 +124,25 @@
       </li>
     </ol>
 
-    <div class="exchange" aria-label="What a follow-up looks like">
+    <div class="exchange" aria-label="A follow-up, in the same conversation">
       <div class="exchange-row">
         <p class="pixel-label tag tag-you">You</p>
-        <p class="exchange-text">“it’s still broken. don’t rewrite the whole thing.”</p>
+        <p class="exchange-text">“it’s still broken.”</p>
       </div>
-      <div class="exchange-branch">
-        <div class="branch">
-          <p class="pixel-label branch-label">When the ask is clear → brief</p>
-          <p class="exchange-text">Fix the save bug in the loader only. Leave the renderer and the menu alone. Done when a reload keeps the last checkpoint and the existing save tests still pass.</p>
-        </div>
-        <div class="branch">
-          <p class="pixel-label branch-label">When it’s vague → one question</p>
-          <p class="exchange-text">What still breaks, and what did you expect instead?</p>
-        </div>
+      <div class="exchange-row">
+        <p class="pixel-label tag tag-agent">Agent</p>
+        <p class="exchange-text">“What breaks, and what did it look like before?”</p>
+      </div>
+      <div class="exchange-row">
+        <p class="pixel-label tag tag-you">You</p>
+        <p class="exchange-text">“Reloading drops my last checkpoint. Fix just that.”</p>
+      </div>
+      <div class="exchange-brief">
+        <p class="pixel-label branch-label">Brief</p>
+        <p class="exchange-text">Scope: the reload path only. Done when a reload restores the last checkpoint. Verification: save, quit, reload, confirm the checkpoint and inventory, and run the existing save tests.</p>
       </div>
     </div>
+
   </section>
 
   <footer class="footer">
@@ -164,30 +168,31 @@
     </header>
 
     <div class="panel-body">
-      <div class="download-row">
-        <a class="btn btn-primary" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
-        <a class="btn btn-ghost" href="downloads/rage-translate.zip" download="rage-translate.zip">Download the folder</a>
-        <button class="btn btn-ghost" type="button" id="copy-steps">Copy install steps</button>
-        <span class="copy-flash" id="skill-flash" role="status" aria-live="polite"></span>
+      <div class="host">
+        <p class="install-cmd"><code>npx skills add heyyovico/ai-translatorrr --skill rage-translate</code></p>
+        <div class="download-row">
+          <button class="btn btn-primary" type="button" data-copy="npx skills add heyyovico/ai-translatorrr --skill rage-translate" data-flash="skill-flash">Copy command</button>
+          <a class="btn btn-ghost" href="downloads/rage-translate/SKILL.md" download="SKILL.md">Download SKILL.md</a>
+          <a class="btn btn-ghost" href="downloads/rage-translate.zip" download="rage-translate.zip">Download the folder</a>
+          <span class="copy-flash" id="skill-flash" role="status" aria-live="polite"></span>
+        </div>
       </div>
 
       <div class="host">
         <h3>Capy</h3>
         <ol class="host-steps">
-          <li>Save the file at <code>.agents/<wbr>skills/<wbr>rage-translate/<wbr>SKILL.md</code> in the project you are working in.</li>
-          <li>Open a <strong>fresh thread</strong> so the skill loads with the session.</li>
-          <li>Type <code>/rage-translate</code> (or pick it from the skill menu) and speak plainly.</li>
+          <li>Add the file at <code>.agents/<wbr>skills/<wbr>rage-translate/<wbr>SKILL.md</code>, then commit and push it to your branch.</li>
+          <li>Start a fresh cloud thread: the session clones the branch, so the skill loads with it.</li>
+          <li>Type <code>/rage-translate</code> and keep chatting.</li>
         </ol>
       </div>
 
       <div class="host">
         <h3>Claude Code, Codex, Antigravity, Cursor</h3>
         <ol class="host-steps">
-          <li>Put the same folder in that client’s skills directory and start a new session.</li>
-          <li>Invoke it as <code>/rage-translate</code> or <code>$rage-translate</code> — whichever your host uses for skills.</li>
-          <li>Host-specific notes and the full file live in the <a href="https://github.com/heyyovico/ai-translatorrr">repository</a>.</li>
+          <li>Install the folder with your client’s skill manager, or copy it into that client’s skills directory.</li>
+          <li>Start a new session, then invoke it as <code>/rage-translate</code> or <code>$rage-translate</code>.</li>
         </ol>
-        <p class="host-alt">If your client installs from GitHub, <code>npx skills add heyyovico/ai-translatorrr --skill rage-translate</code> works once the repository is public.</p>
       </div>
 
       <p class="panel-note">The skill runs in your agent, in the conversation you start. It keeps translating later requests in that same conversation until you say “stop translating” or open a new session — it does not reach into other chats.</p>
