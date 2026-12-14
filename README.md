@@ -24,6 +24,13 @@ mkdir -p ../your-project/.agents/skills
 cp -r .agents/skills/rage-translate ../your-project/.agents/skills/
 ```
 
+With the [skills CLI](https://skills.sh/) (verified against a local checkout — it writes `.agents/skills/rage-translate/` and links the other agent folders):
+
+```bash
+npx skills add . --skill rage-translate        # from a checkout of this repo
+npx skills add heyyovico/ai-translatorrr --skill rage-translate   # once this repo is public
+```
+
 Direct download (works once this repository is public):
 
 ```bash
@@ -145,10 +152,9 @@ User: stop translating
 ```
 .agents/skills/rage-translate/SKILL.md        the skill
 .agents/skills/rage-translate/dictionary.json the phrase data
-src/  tests/                                  the v0 deterministic MCP server, kept as-is
 ```
 
-The skill does not need `src/` or `tests/`, and nothing here is hosted. There is no deployed endpoint and no paid service: the whole product is the two files above. The repository also carries the v0 deterministic MCP server, whose lexicon is deliberately narrower than this dictionary — do not expect it to read every phrase here the way the skill does.
+Nothing here is hosted. There is no deployed endpoint, no account, and no paid service: the whole product is the two files above.
 
 ## Develop
 

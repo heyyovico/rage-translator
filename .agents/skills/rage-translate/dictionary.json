@@ -1,9 +1,9 @@
 [
   {
     "phrase": "make no mistakes",
-    "meaning": "An acceptance gate, not a task: the invariants that must hold have to be named, then proved or refuted with a counterexample. Alone, the phrase names no work.",
+    "meaning": "An acceptance gate, not a task: say what must keep working, run checks proportional to the risk, and report what you did not verify. It does not demand formal proofs, and alone it names no work.",
     "example": "add a save/load round-trip and make no mistakes",
-    "translation": "Task: save, quit, load restores inventory, position, and quest flags. Before reporting done: re-read the diff, run the build and tests, and state which invariants you proved and which you only reasoned about."
+    "translation": "Task: save, quit, load restores inventory, position, and quest flags. Before reporting done: run the build and the relevant tests, plus one manual save and load, and list anything you did not verify. Checks stay proportional to the change; no formal proof is required."
   },
   {
     "phrase": "don't overcook it",
@@ -25,9 +25,9 @@
   },
   {
     "phrase": "zerg it",
-    "meaning": "Escalate one step to roughly ten times the swarm: more workers and more attempts, with scope fixed. A dial, not a specification.",
+    "meaning": "Escalate effort and parallelism on this one step. It is a dial, not a literal worker count, and it never increases the budget you were given.",
     "example": "the boss fight feels bad, zerg it",
-    "translation": "Max concurrency on one problem: several parallel attempts at the boss encounter, keep the best, delete the rest. Scope and time budget unchanged.",
+    "translation": "Raise concurrency and effort on this step within the budget already allowed: a few parallel attempts at the boss encounter, keep the best, and say how many workers you actually ran. Scope and time box unchanged.",
     "source": "https://www.youtube.com/watch?v=sK_0avt6bOQ&t=822s"
   },
   {
@@ -68,9 +68,9 @@
   },
   {
     "phrase": "I don't care about the tokens",
-    "meaning": "A cost waiver for this task: spend the budget on correctness. It does not waive scope, safety, or approval for irreversible actions.",
+    "meaning": "Cost is not the concern for this task, so do not skimp on checks. It is not approval to spend more: stay inside the budget and limits already granted.",
     "example": "refactor the save system properly, I don't care about the tokens",
-    "translation": "Budget is not a constraint for this refactor. Scope is: save system only. No irreversible cleanups and no new features."
+    "translation": "Cost is a low priority for this refactor, so finish it thoroughly within the existing budget. No paid services and no extra spend without approval; scope is the save system only."
   },
   {
     "phrase": "swarm less",
@@ -86,9 +86,9 @@
   },
   {
     "phrase": "megacook",
-    "meaning": "Generate several complete candidate versions in parallel, compare them against a stated criterion, keep the winner, and delete the losers.",
+    "meaning": "Generate several complete candidate versions in parallel, compare them on a stated criterion, and present the winner. It does not authorise deleting anything: the losing candidates stay where they are until the user confirms removal.",
     "example": "megacook three takes on the main menu",
-    "translation": "Three complete menu candidates in parallel from the same inputs. Judge by readability at 1080p, load time, and one clear primary action. Keep the winner, delete the others, and report the comparison.",
+    "translation": "Three complete menu candidates in parallel from the same inputs. Judge by readability at 1080p, load time, and one clear primary action. Present the winner and the comparison; leave the other two in place for the user to confirm before deleting.",
     "source": "https://x.com/poteto/status/2131783153215766591"
   },
   {
@@ -107,7 +107,7 @@
     "phrase": "delete half the codebase without breaking anything",
     "meaning": "Aggressive subtraction under a behavioural invariant: remove code, keep tests and behaviour, and prove equivalence.",
     "example": "this plugin layer is dead weight, delete half the codebase without breaking anything",
-    "translation": "Subtract only what tests and call graphs prove unused. Every deletion keeps the suite green and behaviour identical; report lines removed and coverage before and after.",
+    "translation": "Propose the subtraction list first: only what tests and call graphs prove unused, with the suite green and behaviour identical. Report lines and coverage, and delete only after the user confirms the list.",
     "source": "https://x.com/poteto/status/2126754224843473374"
   },
   {
