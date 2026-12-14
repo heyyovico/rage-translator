@@ -87,7 +87,7 @@ Task: Add a shop and an inventory to the game.
 In scope: a shop and an inventory, and nothing the prompt does not name.
 Constraints: two workstreams with disjoint files; anything they share lands first, serially.
 Verification: build and open the shop and the inventory; report what you actually see,
-              run the existing tests, and list anything you could not check.
+              run whatever checks the project already has, and list anything you could not check.
 Interpretation: "swarm it hard" → two parallel workstreams with disjoint files (a dial);
                 "make no mistakes" → proportional checks and an explicit unverified list (a gate).
 Assumption to confirm only if blocking: pricing, item catalogue, and save format are not
@@ -154,14 +154,6 @@ User: stop translating
 ```
 
 Nothing here is hosted. There is no deployed endpoint, no account, and no paid service: the whole product is the two files above.
-
-## Develop
-
-```bash
-npm ci
-npm run typecheck
-npm test        # includes the skill frontmatter and dictionary integrity checks
-```
 
 ## License
 
