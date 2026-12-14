@@ -1,4 +1,4 @@
-# rage-translate
+# Rage Translator
 
 **Rage in. Calm out.**
 
@@ -28,16 +28,16 @@ With the [skills CLI](https://skills.sh/) (verified against a local checkout —
 
 ```bash
 npx skills add . --skill rage-translate        # from a checkout of this repo
-npx skills add heyyovico/ai-translatorrr --skill rage-translate   # once this repo is public
+npx skills add heyyovico/rage-translator --skill rage-translate
 ```
 
 Direct download (works once this repository is public):
 
 ```bash
 mkdir -p .agents/skills/rage-translate
-curl -fsSL https://raw.githubusercontent.com/heyyovico/ai-translatorrr/main/.agents/skills/rage-translate/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/heyyovico/rage-translator/main/.agents/skills/rage-translate/SKILL.md \
   -o .agents/skills/rage-translate/SKILL.md
-curl -fsSL https://raw.githubusercontent.com/heyyovico/ai-translatorrr/main/.agents/skills/rage-translate/dictionary.json \
+curl -fsSL https://raw.githubusercontent.com/heyyovico/rage-translator/main/.agents/skills/rage-translate/dictionary.json \
   -o .agents/skills/rage-translate/dictionary.json
 ```
 
