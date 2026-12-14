@@ -9,21 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - name: Smoke test (stdio)
-        run: npm run smoke
-      - name: Smoke test (streamable http)
-        run: npm run smoke:http
-      - name: Worker bundle check
-        run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
+      - name: Validate the skill and dictionary
+        run: node scripts/check-skill.mjs

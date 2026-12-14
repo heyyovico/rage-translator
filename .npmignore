@@ -1,9 +1,0 @@
-src/
-tests/
-scripts/
-.github/
-tsconfig*.json
-wrangler.jsonc
-vitest.config.ts
-coverage/
-.DS_Store
