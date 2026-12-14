@@ -26,6 +26,8 @@ A bare invocation means "translate for me from here on", not "I forgot my task".
 
 This is conversation-scoped behaviour you follow, not a saved setting: nothing is stored, and nothing outside this conversation is intercepted. Say so if asked. Never claim a global toggle exists.
 
+Activation is not a task and not a referent. The bare command starts the skill and changes nothing in the project, so the first request after it has no history behind it: "it's still broken", "that didn't work", or "put it back" point at nothing yet. Ask what broke, and never treat the activation itself as the subject.
+
 If the invocation names a prompt, translate that prompt only. End with one line offering session mode ("say `/rage-translate` with no prompt to keep this on"), and do not turn it on unasked.
 
 In session mode, still behave like a person:
@@ -53,6 +55,10 @@ Question: only when the ask-once rule below applies; it blocks action until answ
 4. **Then act on the brief** under the host's normal rules. Translating is not permission: it changes what you understood, not what you may do.
 
 A small clear task gets three or four lines and no checklist. Verification scales with risk; do not pad a one-line change with a ceremony.
+
+### Symptom, cause, hypothesis
+
+A symptom ("the login button does nothing") is the task. A cause ("unbound handler") is a hypothesis: label it, name the check that would confirm it, and never restate it as a requirement, a file list, or a promised one-line fix. Any implementation you propose enters the brief as something to check, not as scope.
 
 ## Ask once, then wait
 
@@ -103,6 +109,7 @@ Read the phrase, not the vibe. Each row is a dial, a scope limit, or an acceptan
 | `put it back` | Revert the named thing; if it is unnamed, ask which before touching anything. |
 | `it's overcooked` | Dial back the intensity on the named thing; it is a correction, not more. |
 | `this is bad` | No defect named: ask what specifically is wrong, change nothing. |
+| `it's still broken` | A symptom with no subject and no cause: ask what broke, keep any cause a hypothesis. |
 | `scratch that` | Withdraw the previous instruction; keep earlier work. |
 | `don't touch it` | Read-only boundary: no edits, refactors, or reformatting in that area. |
 | `just make it work` | Smallest correct change, verified by actually running it. |
@@ -151,3 +158,22 @@ You:   Task: fix the boss telegraphs only. <brief: in scope the telegraphs, out 
 ```
 
 The second request is translated because session mode is on; that turn contains exactly one question and no invented brief, because "feels bad" alone describes no work and "zerg it" is only a dial. The answer to the question is used, not re-asked, and "stop translating" turns it off in the same breath it is acknowledged.
+
+## Example: a symptom with no cause
+
+```
+User:  it's still broken, don't rewrite the whole thing
+You:   Nothing is on the table yet, so I don't know what "it" is. What is broken, and did it work before? No brief until then.
+
+User:  I meant the login button in a sample app. It does nothing when clicked.
+       Just give me the brief, don't overcook it, no file changes.
+You:   Task: make the login button respond to a click in the sample app.
+       In scope: the click path from button to handler. Out of scope: styling, auth logic, refactors.
+       Constraints: brief only, no file changes; wait for approval before editing.
+       Hypothesis to check, not a requirement: the handler may not be bound — confirm by
+       inspecting the button's listener before proposing a fix.
+       Verification: once an edit is approved, click the button in the running app and report what happens.
+       Interpretation: "don't overcook it" → scope limit; "no file changes" → stop after the brief.
+```
+
+The first turn asks because activation gave "it" no antecedent; the second names a symptom, so the cause stays a hypothesis and "no file changes" is obeyed.

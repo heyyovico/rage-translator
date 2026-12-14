@@ -159,6 +159,12 @@
     "translation": "Ask one question: what specifically is wrong, the behaviour, the look, performance, or the structure? Change nothing until answered."
   },
   {
+    "phrase": "it's still broken",
+    "meaning": "A symptom with no subject and no cause. It names no artifact, so it cannot start work: find out what is broken and whether it ever worked, and keep any suspected cause as a hypothesis to check.",
+    "example": "it's still broken, don't rewrite the whole thing",
+    "translation": "No referent yet: ask which thing is broken and what it did before. Do not diagnose or open the code until that is answered; keep any suspected cause as a hypothesis with a check."
+  },
+  {
     "phrase": "scratch that",
     "meaning": "Withdraw the previous instruction: make no changes from it and keep earlier work.",
     "example": "scratch that, I don't want a shop",

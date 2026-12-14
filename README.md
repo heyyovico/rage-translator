@@ -84,15 +84,14 @@ Output:
 
 ```
 Task: Add a shop and an inventory to the game.
-In scope: shop (buy/sell UI, prices), inventory (items, capacity, persistence).
-Out of scope: crafting, trading, cosmetics.
-Constraints: two workstreams with disjoint files (shop UI vs inventory model);
-             the shared item schema lands first, serially.
-Verification: open the shop, buy an item, confirm it appears in the inventory,
-              quit, reload, confirm it persists; run the test suite;
-              list whatever you could not verify.
-Interpretation: "swarm it hard" → parallel workstreams (dial);
-                "make no mistakes" → acceptance gate, not a task.
+In scope: a shop and an inventory, and nothing the prompt does not name.
+Constraints: two workstreams with disjoint files; anything they share lands first, serially.
+Verification: build and open the shop and the inventory; report what you actually see,
+              run the existing tests, and list anything you could not check.
+Interpretation: "swarm it hard" → two parallel workstreams with disjoint files (a dial);
+                "make no mistakes" → proportional checks and an explicit unverified list (a gate).
+Assumption to confirm only if blocking: pricing, item catalogue, and save format are not
+              stated, so none is invented.
 ```
 
 A small, clear request gets three or four lines and no checklist. Verification grows with risk, not with ceremony.
@@ -139,12 +138,12 @@ User: /rage-translate
 → rage-translate is on for this conversation. Send a request whenever you want it
   translated; say "stop translating" to switch it off.
 User: the boss fight feels bad, zerg it
-→ Task: make the boss encounter read as fair and readable. ...
-  Question: is it difficulty, telegraphs, or pacing? (default: telegraphs)
+→ "Feels bad" names no defect, so there is nothing to scope yet: is it the difficulty,
+  the telegraphs, or the pacing? (default: telegraphs)
 User: telegraphs
-→ Task: fix boss telegraphs only. In scope: wind-up timing and the attack tell. ...
+→ Task: fix the boss telegraphs only. <brief; cause still a hypothesis until checked>
 User: stop translating
-→ rage-translate is off. The telegraph fix stands.
+→ rage-translate is off.
 ```
 
 ## Repository layout
